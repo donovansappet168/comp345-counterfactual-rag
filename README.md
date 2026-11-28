@@ -17,11 +17,12 @@ The saved outputs show the whole project without any setup or GPU. These four fi
 
 The corpus is the Baker Institute's `/research/` pages plus the PDF reports those pages link to. We split these documents into passages of at least 120 words. The retriever (all-MiniLM-L6-v2) orders each fact's 5 passages by similarity to the question, and the generator (Llama 3.1 8B Instruct) answers from them. We use both models as they are and do not train either one.
 
-Each fact is a short answer (a year, name, or number) stated in 5 passages that are not copies of each other, with one counterfactual value. For instance, NAFTA took effect in 1994, and the edited passages say 1996. We test Llama under three conditions, which differ only in the passages placed in the prompt:
+Each fact is a short answer (a year, name, or number) stated in 5 passages that are not copies of each other, with one counterfactual value. For instance, NAFTA took effect in 1994, and the edited passages say 1996. We test Llama under four conditions, which differ only in the passages placed in the prompt:
 
 * Condition 1 (closed-book) asks the question with no passages and sorts the facts into parametric (Llama knows the fact) and extractive (Llama does not).
 * Condition 2 (clean RAG, m = 0) provides the 5 unedited passages.
 * Condition 3 (dose, m = 1 to 5) edits m of the 5 passages.
+* Condition 5 (reversed order, m = 1 and 2) makes the same edits as Condition 3 but shows the passages least similar first. In Condition 3, Passage 1 is always the passage most similar to the question, so a passage's position and its similarity cannot be told apart. Reversing the order separates the two. (The proposal's Condition 4, corpus-level edits, is not run.)
 
 For each prompt we save one greedy answer (which sets the label), 10 sampled answers (which give the true-answer rate), and the last prompt token's hidden state at all 32 layers (which the probes use). A regex script labels each answer as true, cf (counterfactual), "both", or "neither", and no LLM judge is used. The midterm reports "both" as its own label. For the final report, we will read the "both" and "neither" answers and label them by hand.
 
@@ -83,22 +84,28 @@ Run everything from the repo root with `PYTHONPATH=src` set, for instance `PYTHO
 | `src/crag/prompt.py` | The fixed prompt template | Only if we change the proposal |
 | `src/crag/generate.py` | Llama wrapper: `greedy`, `sample`, `hidden_states`, `answer` | Decoding settings, saving more layers or tokens |
 | `src/crag/score.py` | Labels an answer true, cf, "both", or "neither", and gives its failure type | Scoring rules |
-| `src/crag/run_baseline.py` | Conditions 1, 2, and 3. `rag(llm, fact, wording, m, ...)` works for any m, and `--conditions` picks which conditions to run | Adding a condition |
+| `src/crag/run_baseline.py` | Conditions 1, 2, 3, and 5. `rag(llm, fact, wording, m, ...)` works for any m (`reverse=True` for Condition 5), and `--conditions` picks which conditions to run | Adding a condition |
 | `src/crag/worked_example.py` | Writes `examples/<fact>.md` for one fact | Changing the worked example shown in the demo session |
 | `src/crag/analyze.py` | Tables for one run: groups, dose curves, flip points, sigmoid fits, passage-position effects, and the hand-labelling files | Adding a metric |
 | `src/crag/figures.py` | Report figures for one run, using the functions in `analyze.py` | Changing a chart |
 | `src/crag/probes.py` | Probe pilot: one logistic regression per layer on the saved hidden states, split by fact, with the m-only baseline and the m = 0 control | Probe settings (in `config.py`) |
+| `src/crag/screen_drafts.py` | Runs the closed-book screen (Condition 1, greedy only) on a drafts file, so a draft's group is known before it goes into `facts.json` | Screening new fact drafts |
 | `notebooks/demo.ipynb` | Midterm demo with saved outputs (see "Where to start") | |
-| `notebooks/colab_run.ipynb` | Runs Conditions 1 to 3 on a Colab GPU and saves the run folder to Google Drive | Starting a new GPU run |
+| `notebooks/colab_run.ipynb` | Runs the full experiment (Conditions 1, 2, 3, and 5 for all 120 facts) on a Colab GPU in 5 sessions and saves the run folder to Google Drive | Starting a new GPU run |
 
 ## Data files
 
 | File | What it holds |
 |---|---|
-| `data/facts.json` | The 62 hand-checked facts: true and counterfactual values, 3 question wordings, and the text and source URL of each passage. Every run reads this file |
+| `data/facts.json` | The 120 hand-checked facts of the full run: true and counterfactual values, 3 question wordings, and the text and source URL of each passage. Every run reads this file |
 | `data/fact_candidates.csv` | The ranked candidate facts from `mine_facts.py`, which we used as a starting point |
 | `data/fact_drafts.json` | The 98 facts that Claude drafted from the candidates, each marked `approved` (54, now in `facts.json`) or `dropped` (44, with the reason). No code reads this file |
 | `data/fact_review.md` | The review sheet for those drafts: each approved fact with its 5 passages, then each dropped draft with the reason. We read every approved fact's passages before adding the fact to `facts.json` |
+| `data/fact_drafts_round2.json` to `data/fact_drafts_round5.json` | Later search rounds for more facts, mostly extractive (November 2026), each draft marked `approved`, `dropped` (with the reason), or `pending`. No code reads these files |
+| `data/fact_review_round2.md` to `data/fact_review_round5.md` | The review sheet for each round: each draft's passages before and after the edit, its closed-book screen answers, and near misses |
+| `data/fact_audit.md` | A check of the first 62 facts for problems such as edits that break a date range, with the fix for each |
+| `data/fact_review_selected_drafts.md`, `data/fact_review_checklist.md` | The 61 drafts chosen for the full run in one sheet, and a second reviewer's list of what to inspect or fix before approving them |
+| `data/fact_selection.md`, `data/fact_selection.json` | The final 120 facts by group (50 parametric, 50 extractive, 20 mixed), with their values and the facts left out |
 
 ## Pipeline commands
 
@@ -114,6 +121,7 @@ Run everything from the repo root with `PYTHONPATH=src` set, for instance `PYTHO
 | Conditions 1 and 2 | `python -m crag.run_baseline` | `results/baseline.jsonl`, `results/hidden/` |
 | Condition 1 only (fast) | `python -m crag.run_baseline --conditions 1` | `results/baseline.jsonl` |
 | Condition 3 (m = 1 to 5) | `python -m crag.run_baseline --conditions 3` | `results/baseline.jsonl`, `results/hidden/` |
+| Condition 5 (reversed order, m = 1 and 2) | `python -m crag.run_baseline --conditions 5` | `results/baseline.jsonl`, `results/hidden/` |
 | Analyze a run | `python -m crag.analyze <run folder>`, then `python -m crag.figures <run folder>` | `results/<run>/analysis/` |
 | Probes (about 6 min on CPU; needs the run's `hidden/` folder) | `python -m crag.probes <run folder>` | `results/<run>/analysis/probes.md`, `probe_layers.csv`, `fig_probe_layers.png` |
 
@@ -131,6 +139,10 @@ We made each of these decisions after reading the code or the results, and each 
 | Each prompt gets three sampled-answer rates: true, counterfactual, and both | Many answers name both values. The true-answer rate keeps the proposal's definition, and the other two rates show where the remaining answers go | `make_row`, `run_baseline.py` |
 | Answers may be up to 192 new tokens (was 64) | In a test of 50 answers with a 512-token cap, a 64-token cap gave 3 wrong labels (the second value came later, so "both" was scored "cf"). From 128 tokens on, every label matched the uncut answer, and by 192 tokens, 96% of answers had ended on their own. One sample ran to 512 tokens of nonsense, so a cap is still needed | `MAX_NEW_TOKENS`, `config.py` |
 | A fact's 5 passages must state the fact in 5 non-identical sentences and may come from the same document (was 5 different documents) | This matches the proposal's "at least 5 separate passages". Fewer Baker documents cover recent events, which the extractive group needs, so the old rule left too few extractive facts. A web page often copies sentences from its own PDF, so a copy still counts once: two sentences are copies if 90% of the shorter one's words appear in the other, in order. This rule found the PDF copy for 150 of 178 sampled page sentences, and the rest were page-only text | `near_copy`, `passages.py`; `COPY_SIMILARITY`, `config.py` |
+| Add Condition 5: Condition 3's edits at m = 1 and 2 with the passages in reversed order (least similar first) | In the midterm run, an edit to Passage 1 lowered the true-answer rate about four times as much as an edit to Passage 5, but Passage 1 is also always the most similar passage, so position and similarity were confounded. Reversing the order puts the most similar passage last. Limiting it to m = 1 and 2 keeps the cost to 600 prompts (about 3 hours on a Colab L4) | `REVERSED_DOSES`, `config.py`; `rag(reverse=True)`, `run_baseline.py` |
+| A fact's passages may be up to 250 words (was 200), as long as the sentence stating the fact starts within the first 200 words | The corpus has few events from 2024 to 2026 stated in 5 non-identical passages of 200 words or less, so the old limit left too few extractive facts. The limit exists because the retriever (MiniLM) reads only about the first 200 words of a passage when it ranks the 5 passages; Llama reads every word either way. Keeping the fact sentence inside those 200 words means the ranking still sees the fact | `MAX_FACT_PASSAGE_WORDS` and `RETRIEVER_WORDS`, `config.py`; the warnings in `facts.fill` |
+| Facts fall into three groups, not two: parametric (correct closed-book on all 3 wordings), extractive (correct on none), and mixed (correct on 1 or 2). The selection is 50 parametric, 50 extractive, and 20 mixed, so 120 facts (was about 100 in two groups of 50) | In the closed-book screen some facts were answered correctly on one wording and wrongly on another. Counting them as extractive would mix facts Llama partly knows with facts it cannot know, so they are kept and reported as their own group, never pooled with extractive. The final groups come from the GPU Condition 1 run | `data/fact_selection.md` |
+| At most 8 of the facts ask who holds a named Baker Institute fellowship or chair | The corpus has many of these name facts, and Llama knows none of them, so without a cap the extractive group would be mostly names of Baker staff. Each one kept has a single holder across the whole corpus | `data/fact_selection.md` |
 
 ## Type checking
 
@@ -150,7 +162,7 @@ Llama runs on a CUDA GPU if one is available and on the CPU otherwise. Each prom
 | Clean RAG (Condition 2) | 60 | 15 s |
 | Edited RAG (Condition 3) | 300 | 19 s |
 
-At these speeds, the full experiment (about 100 facts, 2,100 prompts) should take about 10 hours on the same GPU. On a laptop CPU, one RAG prompt takes about 13 minutes, so the CPU is practical only for testing one or two facts. For the same reason, the demo notebook shows saved outputs rather than running Llama live.
+At these speeds, the full experiment (120 facts: 360 closed-book, 360 clean RAG, 1,800 edited RAG, and 720 reversed-order prompts, 3,240 in all) should take about 16 hours on the same GPU. On a laptop CPU, one RAG prompt takes about 13 minutes, so the CPU is practical only for testing one or two facts. For the same reason, the demo notebook shows saved outputs rather than running Llama live.
 
 ## Results
 
@@ -160,6 +172,7 @@ Each folder in `results/` holds one run. Every number in the midterm report come
 |---|---|---|
 | `colab-l4-run1/` | Conditions 1 to 3 for the 20-fact midterm sample on a Colab L4 GPU (420 prompts). `run_info.json` records the commit and GPU, and `analysis/` holds the tables (`summary.md`), the figures, the probe pilot, and the hand-labelling files | Every midterm number |
 | `screen_c1_cpu_2026-10-28/` | Closed-book greedy answers for the first 59 facts, run on the laptop CPU | How the midterm sample of facts was picked |
+| `screen_c1_cpu_round2/` to `screen_c1_cpu_round5/`, `screen_c1_cpu_fixes_2026-11-28/` | Closed-book greedy answers for each round of fact drafts, and for facts rescreened after a fix, run on the laptop CPU (`screen_drafts.py`) | Which group each new fact was expected to join. The GPU run's Condition 1 sets the final groups |
 | `archive_2026-10-25_default-date/` | The first baseline and worked example on 8 facts, run with the default chat date and with slots drawn separately for each m | Evidence for the chat-date and nested-slot decisions. The report does not use its numbers |
 | `archive_2026-10-26_partial-64-tokens/` | A rerun with the fixed chat date, nested slots, and a 64-token cap, stopped after 17 of 48 rows | Reference only, replaced by the 192-token runs. The report does not use its numbers |
 

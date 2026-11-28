@@ -1,0 +1,1310 @@
+{
+  "parametric": [
+    {
+      "id": "nafta_start",
+      "file": "facts.json",
+      "true_value": "1994",
+      "cf_value": "1996",
+      "kind": "number",
+      "status": "in facts.json",
+      "flag": ""
+    },
+    {
+      "id": "usmca_start",
+      "file": "facts.json",
+      "true_value": "July 1, 2020",
+      "cf_value": "July 1, 2021",
+      "kind": "number",
+      "status": "in facts.json",
+      "flag": ""
+    },
+    {
+      "id": "water_treaty_year",
+      "file": "facts.json",
+      "true_value": "1944",
+      "cf_value": "1942",
+      "kind": "number",
+      "status": "in facts.json",
+      "flag": "fixed 2026-11-28"
+    },
+    {
+      "id": "uri_month",
+      "file": "facts.json",
+      "true_value": "February 2021",
+      "cf_value": "January 2021",
+      "kind": "number",
+      "status": "in facts.json",
+      "flag": ""
+    },
+    {
+      "id": "mexico_energy_reform",
+      "file": "facts.json",
+      "true_value": "2013",
+      "cf_value": "2016",
+      "kind": "number",
+      "status": "in facts.json",
+      "flag": ""
+    },
+    {
+      "id": "russia_ukraine_invasion",
+      "file": "facts.json",
+      "true_value": "February 2022",
+      "cf_value": "March 2022",
+      "kind": "number",
+      "status": "in facts.json",
+      "flag": ""
+    },
+    {
+      "id": "crimea_annexation",
+      "file": "facts.json",
+      "true_value": "2014",
+      "cf_value": "2016",
+      "kind": "number",
+      "status": "in facts.json",
+      "flag": ""
+    },
+    {
+      "id": "tax_reform_act_year",
+      "file": "facts.json",
+      "true_value": "1986",
+      "cf_value": "1988",
+      "kind": "number",
+      "status": "in facts.json",
+      "flag": ""
+    },
+    {
+      "id": "refugee_convention_year",
+      "file": "facts.json",
+      "true_value": "1951",
+      "cf_value": "1953",
+      "kind": "number",
+      "status": "in facts.json",
+      "flag": ""
+    },
+    {
+      "id": "gulf_war_year",
+      "file": "facts.json",
+      "true_value": "1991",
+      "cf_value": "1993",
+      "kind": "number",
+      "status": "in facts.json",
+      "flag": ""
+    },
+    {
+      "id": "arab_oil_embargo_year",
+      "file": "facts.json",
+      "true_value": "1973",
+      "cf_value": "1975",
+      "kind": "number",
+      "status": "in facts.json",
+      "flag": ""
+    },
+    {
+      "id": "mexican_revolution_start",
+      "file": "facts.json",
+      "true_value": "1910",
+      "cf_value": "1912",
+      "kind": "number",
+      "status": "in facts.json",
+      "flag": ""
+    },
+    {
+      "id": "iranian_revolution_year",
+      "file": "facts.json",
+      "true_value": "1979",
+      "cf_value": "1977",
+      "kind": "number",
+      "status": "in facts.json",
+      "flag": ""
+    },
+    {
+      "id": "israel_founding_year",
+      "file": "facts.json",
+      "true_value": "1948",
+      "cf_value": "1950",
+      "kind": "number",
+      "status": "in facts.json",
+      "flag": ""
+    },
+    {
+      "id": "section_232_act_year",
+      "file": "facts.json",
+      "true_value": "1962",
+      "cf_value": "1964",
+      "kind": "number",
+      "status": "in facts.json",
+      "flag": ""
+    },
+    {
+      "id": "hemp_thc_limit",
+      "file": "facts.json",
+      "true_value": "0.3%",
+      "cf_value": "0.5%",
+      "kind": "number",
+      "status": "in facts.json",
+      "flag": ""
+    },
+    {
+      "id": "cardenas_oil_expropriation",
+      "file": "facts.json",
+      "true_value": "1938",
+      "cf_value": "1936",
+      "kind": "number",
+      "status": "in facts.json",
+      "flag": ""
+    },
+    {
+      "id": "tropical_storm_allison_year",
+      "file": "facts.json",
+      "true_value": "2001",
+      "cf_value": "2003",
+      "kind": "number",
+      "status": "in facts.json",
+      "flag": ""
+    },
+    {
+      "id": "hurricane_ike_year",
+      "file": "facts.json",
+      "true_value": "2008",
+      "cf_value": "2010",
+      "kind": "number",
+      "status": "in facts.json",
+      "flag": ""
+    },
+    {
+      "id": "nafta_auto_content",
+      "file": "facts.json",
+      "true_value": "62.5%",
+      "cf_value": "65%",
+      "kind": "number",
+      "status": "in facts.json",
+      "flag": ""
+    },
+    {
+      "id": "tcja_salt_cap",
+      "file": "facts.json",
+      "true_value": "$10,000",
+      "cf_value": "$15,000",
+      "kind": "number",
+      "status": "in facts.json",
+      "flag": ""
+    },
+    {
+      "id": "oslo_accords_year",
+      "file": "facts.json",
+      "true_value": "1993",
+      "cf_value": "1992",
+      "kind": "number",
+      "status": "in facts.json",
+      "flag": ""
+    },
+    {
+      "id": "galveston_hurricane_year",
+      "file": "facts.json",
+      "true_value": "1900",
+      "cf_value": "1902",
+      "kind": "number",
+      "status": "in facts.json",
+      "flag": ""
+    },
+    {
+      "id": "yom_kippur_war_year",
+      "file": "facts.json",
+      "true_value": "1973",
+      "cf_value": "1975",
+      "kind": "number",
+      "status": "in facts.json",
+      "flag": ""
+    },
+    {
+      "id": "afghanistan_withdrawal_month",
+      "file": "facts.json",
+      "true_value": "August 2021",
+      "cf_value": "June 2021",
+      "kind": "number",
+      "status": "in facts.json",
+      "flag": ""
+    },
+    {
+      "id": "ira_year",
+      "file": "facts.json",
+      "true_value": "2022",
+      "cf_value": "2023",
+      "kind": "number",
+      "status": "in facts.json",
+      "flag": ""
+    },
+    {
+      "id": "iija_year",
+      "file": "facts.json",
+      "true_value": "2021",
+      "cf_value": "2023",
+      "kind": "number",
+      "status": "in facts.json",
+      "flag": ""
+    },
+    {
+      "id": "paris_agreement_year",
+      "file": "facts.json",
+      "true_value": "2015",
+      "cf_value": "2014",
+      "kind": "number",
+      "status": "in facts.json",
+      "flag": ""
+    },
+    {
+      "id": "harvey_year",
+      "file": "facts.json",
+      "true_value": "2017",
+      "cf_value": "2018",
+      "kind": "number",
+      "status": "in facts.json",
+      "flag": ""
+    },
+    {
+      "id": "daca_year",
+      "file": "facts.json",
+      "true_value": "2012",
+      "cf_value": "2013",
+      "kind": "number",
+      "status": "in facts.json",
+      "flag": ""
+    },
+    {
+      "id": "amlo_election_year",
+      "file": "facts.json",
+      "true_value": "2018",
+      "cf_value": "2019",
+      "kind": "number",
+      "status": "in facts.json",
+      "flag": "fixed 2026-11-28"
+    },
+    {
+      "id": "jcpoa_year",
+      "file": "facts.json",
+      "true_value": "2015",
+      "cf_value": "2014",
+      "kind": "number",
+      "status": "in facts.json",
+      "flag": ""
+    },
+    {
+      "id": "irca_year",
+      "file": "facts.json",
+      "true_value": "1986",
+      "cf_value": "1988",
+      "kind": "number",
+      "status": "in facts.json",
+      "flag": ""
+    },
+    {
+      "id": "tcja_corporate_rate",
+      "file": "facts.json",
+      "true_value": "21%",
+      "cf_value": "23%",
+      "kind": "number",
+      "status": "in facts.json",
+      "flag": ""
+    },
+    {
+      "id": "abraham_accords_year",
+      "file": "facts.json",
+      "true_value": "2020",
+      "cf_value": "2019",
+      "kind": "number",
+      "status": "in facts.json",
+      "flag": ""
+    },
+    {
+      "id": "remain_in_mexico_year",
+      "file": "facts.json",
+      "true_value": "2019",
+      "cf_value": "2018",
+      "kind": "number",
+      "status": "in facts.json",
+      "flag": ""
+    },
+    {
+      "id": "arab_spring_year",
+      "file": "facts.json",
+      "true_value": "2011",
+      "cf_value": "2014",
+      "kind": "number",
+      "status": "in facts.json",
+      "flag": "fixed 2026-11-28; rescreened as parametric (was mixed)"
+    },
+    {
+      "id": "iraq_invasion_year",
+      "file": "facts.json",
+      "true_value": "2003",
+      "cf_value": "2004",
+      "kind": "number",
+      "status": "in facts.json",
+      "flag": ""
+    },
+    {
+      "id": "fukushima_year",
+      "file": "facts.json",
+      "true_value": "2011",
+      "cf_value": "2012",
+      "kind": "number",
+      "status": "in facts.json",
+      "flag": ""
+    },
+    {
+      "id": "china_wto_year",
+      "file": "facts.json",
+      "true_value": "2001",
+      "cf_value": "1999",
+      "kind": "number",
+      "status": "in facts.json",
+      "flag": ""
+    },
+    {
+      "id": "six_day_war_year",
+      "file": "facts.json",
+      "true_value": "1967",
+      "cf_value": "1965",
+      "kind": "number",
+      "status": "in facts.json",
+      "flag": ""
+    },
+    {
+      "id": "steel_tariff_2018",
+      "file": "facts.json",
+      "true_value": "25%",
+      "cf_value": "30%",
+      "kind": "number",
+      "status": "in facts.json",
+      "flag": ""
+    },
+    {
+      "id": "pena_nieto_start",
+      "file": "facts.json",
+      "true_value": "2012",
+      "cf_value": "2013",
+      "kind": "number",
+      "status": "in facts.json",
+      "flag": "fixed 2026-11-28"
+    },
+    {
+      "id": "harris_flood_bond",
+      "file": "fact_drafts_round2.json",
+      "true_value": "$2.5 billion",
+      "cf_value": "$3.5 billion",
+      "kind": "number",
+      "status": "draft, review pending",
+      "flag": ""
+    },
+    {
+      "id": "banxico_target",
+      "file": "fact_drafts_round2.json",
+      "true_value": "3%",
+      "cf_value": "2%",
+      "kind": "number",
+      "status": "draft, review pending",
+      "flag": ""
+    },
+    {
+      "id": "fed_inflation_target",
+      "file": "fact_drafts_round2.json",
+      "true_value": "2%",
+      "cf_value": "3%",
+      "kind": "number",
+      "status": "draft, review pending",
+      "flag": "replaces ercot_price_cap_uri (second review A2)"
+    },
+    {
+      "id": "abqaiq_attack_month",
+      "file": "fact_drafts_round2.json",
+      "true_value": "September 2019",
+      "cf_value": "November 2019",
+      "kind": "number",
+      "status": "draft, review pending",
+      "flag": ""
+    },
+    {
+      "id": "usmca_labor_wage",
+      "file": "fact_drafts_round3.json",
+      "true_value": "$16 per hour",
+      "cf_value": "$14 per hour",
+      "kind": "number",
+      "status": "draft, review pending",
+      "flag": ""
+    },
+    {
+      "id": "saudi_renewable_target",
+      "file": "fact_drafts_round3.json",
+      "true_value": "50%",
+      "cf_value": "40%",
+      "kind": "number",
+      "status": "draft, review pending",
+      "flag": ""
+    },
+    {
+      "id": "texas_marijuana_misdemeanor",
+      "file": "fact_drafts_round3.json",
+      "true_value": "2 ounces",
+      "cf_value": "4 ounces",
+      "kind": "number",
+      "status": "draft, review pending",
+      "flag": ""
+    }
+  ],
+  "extractive": [
+    {
+      "id": "iran_war_start",
+      "file": "facts.json",
+      "true_value": "February 28, 2026",
+      "cf_value": "March 7, 2026",
+      "kind": "number",
+      "status": "in facts.json",
+      "flag": ""
+    },
+    {
+      "id": "mexico_president_2024",
+      "file": "facts.json",
+      "true_value": "Claudia Sheinbaum",
+      "cf_value": "Xóchitl Gálvez",
+      "kind": "name",
+      "status": "in facts.json",
+      "flag": ""
+    },
+    {
+      "id": "hamas_attack_date",
+      "file": "facts.json",
+      "true_value": "October 7, 2023",
+      "cf_value": "October 14, 2023",
+      "kind": "number",
+      "status": "in facts.json",
+      "flag": "value from before Llama's cutoff"
+    },
+    {
+      "id": "rubio_secretary_of_state",
+      "file": "facts.json",
+      "true_value": "Marco Rubio",
+      "cf_value": "Bill Hagerty",
+      "kind": "name",
+      "status": "in facts.json",
+      "flag": ""
+    },
+    {
+      "id": "baker_institute_director",
+      "file": "facts.json",
+      "true_value": "David M. Satterfield",
+      "cf_value": "William J. Burns",
+      "kind": "name",
+      "status": "in facts.json",
+      "flag": "counterfactual changed 2026-11-28 from Ryan C. Crocker (Llama's own closed-book answer on one wording)"
+    },
+    {
+      "id": "metals_tariff_2025",
+      "file": "facts.json",
+      "true_value": "50%",
+      "cf_value": "40%",
+      "kind": "number",
+      "status": "in facts.json",
+      "flag": ""
+    },
+    {
+      "id": "sheinbaum_took_office",
+      "file": "facts.json",
+      "true_value": "October 2024",
+      "cf_value": "December 2024",
+      "kind": "number",
+      "status": "in facts.json",
+      "flag": ""
+    },
+    {
+      "id": "assad_fall_month",
+      "file": "fact_drafts_round2.json",
+      "true_value": "December 2024",
+      "cf_value": "November 2024",
+      "kind": "number",
+      "status": "draft, review pending",
+      "flag": ""
+    },
+    {
+      "id": "syria_leader_sharaa",
+      "file": "fact_drafts_round2.json",
+      "true_value": "Ahmed al-Sharaa",
+      "cf_value": "Mohammed al-Bashir",
+      "kind": "name",
+      "status": "draft, review pending",
+      "flag": ""
+    },
+    {
+      "id": "mexico_asia_tariff_rate",
+      "file": "fact_drafts_round2.json",
+      "true_value": "50%",
+      "cf_value": "35%",
+      "kind": "number",
+      "status": "draft, review pending",
+      "flag": "257-word passage swapped (second review B)"
+    },
+    {
+      "id": "houston_mayor_whitmire",
+      "file": "fact_drafts_round2.json",
+      "true_value": "John Whitmire",
+      "cf_value": "Gilbert Garcia",
+      "kind": "name",
+      "status": "draft, review pending",
+      "flag": ""
+    },
+    {
+      "id": "ustr_greer",
+      "file": "fact_drafts_round2.json",
+      "true_value": "Jamieson Greer",
+      "cf_value": "Stephen Vaughn",
+      "kind": "name",
+      "status": "draft, review pending",
+      "flag": ""
+    },
+    {
+      "id": "mexico_security_harfuch",
+      "file": "fact_drafts_round2.json",
+      "true_value": "Omar García Harfuch",
+      "cf_value": "Audomaro Martínez",
+      "kind": "name",
+      "status": "draft, review pending",
+      "flag": ""
+    },
+    {
+      "id": "mexico_judicial_election_month",
+      "file": "fact_drafts_round2.json",
+      "true_value": "June 2025",
+      "cf_value": "August 2025",
+      "kind": "number",
+      "status": "draft, review pending",
+      "flag": ""
+    },
+    {
+      "id": "hormuz_closure_month",
+      "file": "fact_drafts_round2.json",
+      "true_value": "March 2026",
+      "cf_value": "May 2026",
+      "kind": "number",
+      "status": "draft, review pending",
+      "flag": ""
+    },
+    {
+      "id": "obbba_signed_date",
+      "file": "fact_drafts_round2.json",
+      "true_value": "July 4, 2025",
+      "cf_value": "July 18, 2025",
+      "kind": "number",
+      "status": "draft, review pending",
+      "flag": ""
+    },
+    {
+      "id": "china_ev_tariff_2024",
+      "file": "fact_drafts_round2.json",
+      "true_value": "100%",
+      "cf_value": "75%",
+      "kind": "number",
+      "status": "draft, review pending",
+      "flag": ""
+    },
+    {
+      "id": "board_of_peace_name",
+      "file": "fact_drafts_round2.json",
+      "true_value": "Board of Peace",
+      "cf_value": "Council for Peace",
+      "kind": "name",
+      "status": "draft, review pending",
+      "flag": ""
+    },
+    {
+      "id": "amlo_plan_c_month",
+      "file": "fact_drafts_round2.json",
+      "true_value": "February 2024",
+      "cf_value": "April 2024",
+      "kind": "number",
+      "status": "draft, review pending",
+      "flag": ""
+    },
+    {
+      "id": "boundary_treaty_year",
+      "file": "fact_drafts_round2.json",
+      "true_value": "1970",
+      "cf_value": "1968",
+      "kind": "number",
+      "status": "draft, review pending",
+      "flag": "counterfactual changed to 1968 (second review A3)"
+    },
+    {
+      "id": "crez_cost",
+      "file": "fact_drafts_round2.json",
+      "true_value": "$7 billion",
+      "cf_value": "$5 billion",
+      "kind": "number",
+      "status": "draft, review pending",
+      "flag": ""
+    },
+    {
+      "id": "houthi_attacks_start",
+      "file": "fact_drafts_round3.json",
+      "true_value": "November 2023",
+      "cf_value": "December 2023",
+      "kind": "number",
+      "status": "draft, review pending",
+      "flag": "rebuilt 2026-11-28 (counterfactual December 2023, 2 passages replaced); value from before Llama's cutoff"
+    },
+    {
+      "id": "usmca_auto_rvc",
+      "file": "fact_drafts_round2.json",
+      "true_value": "75%",
+      "cf_value": "80%",
+      "kind": "number",
+      "status": "draft, review pending",
+      "flag": ""
+    },
+    {
+      "id": "cusm_named_for",
+      "file": "fact_drafts_round3.json",
+      "true_value": "Claudio X. González",
+      "cf_value": "Alfonso Romo",
+      "kind": "name",
+      "status": "draft, review pending",
+      "flag": ""
+    },
+    {
+      "id": "middle_east_center_named_for",
+      "file": "fact_drafts_round3.json",
+      "true_value": "Edward P. Djerejian",
+      "cf_value": "Thomas R. Pickering",
+      "kind": "name",
+      "status": "draft, review pending",
+      "flag": ""
+    },
+    {
+      "id": "ces_director_medlock",
+      "file": "fact_drafts_round3.json",
+      "true_value": "Kenneth Medlock",
+      "cf_value": "Michael Webber",
+      "kind": "name",
+      "status": "draft, review pending",
+      "flag": "re-added 2026-11-28 (fellowship cap raised to 8)"
+    },
+    {
+      "id": "cusm_director_payan",
+      "file": "fact_drafts_round3.json",
+      "true_value": "Tony Payan",
+      "cf_value": "Luis Rubio",
+      "kind": "name",
+      "status": "draft, review pending",
+      "flag": ""
+    },
+    {
+      "id": "border_environmental_program",
+      "file": "fact_drafts_round3.json",
+      "true_value": "Border 2025",
+      "cf_value": "Border 2028",
+      "kind": "number",
+      "status": "draft, review pending",
+      "flag": "counterfactual changed to Border 2028 and rescreened"
+    },
+    {
+      "id": "kuwait_residential_share",
+      "file": "fact_drafts_round3.json",
+      "true_value": "43%",
+      "cf_value": "35%",
+      "kind": "number",
+      "status": "draft, review pending",
+      "flag": "wordings narrowed and rescreened (second review A8)"
+    },
+    {
+      "id": "baker_botts_fellow",
+      "file": "fact_drafts_round3.json",
+      "true_value": "Gabriel Collins",
+      "cf_value": "Michael Levi",
+      "kind": "name",
+      "status": "draft, review pending",
+      "flag": ""
+    },
+    {
+      "id": "glassell_drug_policy_fellow",
+      "file": "fact_drafts_round3.json",
+      "true_value": "Katharine Neill Harris",
+      "cf_value": "Beau Kilmer",
+      "kind": "name",
+      "status": "draft, review pending",
+      "flag": ""
+    },
+    {
+      "id": "jamail_chair",
+      "file": "fact_drafts_round3.json",
+      "true_value": "Mark P. Jones",
+      "cf_value": "Steven Levitsky",
+      "kind": "name",
+      "status": "draft, review pending",
+      "flag": ""
+    },
+    {
+      "id": "hancock_kelly_fellow",
+      "file": "fact_drafts_round3.json",
+      "true_value": "John W. Diamond",
+      "cf_value": "Alan Auerbach",
+      "kind": "name",
+      "status": "draft, review pending",
+      "flag": "wording 3 reworded and rescreened (second review C)"
+    },
+    {
+      "id": "science_policy_senior_fellow",
+      "file": "fact_drafts_round3.json",
+      "true_value": "Neal Lane",
+      "cf_value": "John Holdren",
+      "kind": "name",
+      "status": "draft, review pending",
+      "flag": "re-added 2026-11-28 (fellowship cap raised to 8)"
+    },
+    {
+      "id": "health_economics_chair",
+      "file": "fact_drafts_round3.json",
+      "true_value": "Vivian Ho",
+      "cf_value": "Amitabh Chandra",
+      "kind": "name",
+      "status": "draft, review pending",
+      "flag": ""
+    },
+    {
+      "id": "minute_242_year_wide",
+      "file": "fact_drafts_round3.json",
+      "true_value": "1973",
+      "cf_value": "1975",
+      "kind": "number",
+      "status": "draft, review pending",
+      "flag": ""
+    },
+    {
+      "id": "mexico_podcast_name",
+      "file": "fact_drafts_round4.json",
+      "true_value": "México Centered",
+      "cf_value": "Mexico Matters",
+      "kind": "name",
+      "status": "draft, review pending",
+      "flag": ""
+    },
+    {
+      "id": "energy_podcast_name",
+      "file": "fact_drafts_round4.json",
+      "true_value": "The Energy Forum",
+      "cf_value": "The Energy Exchange",
+      "kind": "name",
+      "status": "draft, review pending",
+      "flag": ""
+    },
+    {
+      "id": "saudi_renewable_tender_gw",
+      "file": "fact_drafts_round2.json",
+      "true_value": "20 GW",
+      "cf_value": "25 GW",
+      "kind": "number",
+      "status": "draft, review pending",
+      "flag": "rebuilt 2026-11-28 (counterfactual 25 GW, 2 passages replaced); 4 of 5 passages from one paper"
+    },
+    {
+      "id": "texas_podcast_name",
+      "file": "fact_drafts_round4.json",
+      "true_value": "Texas Briefing",
+      "cf_value": "Texas Policy Hour",
+      "kind": "name",
+      "status": "draft, review pending",
+      "flag": ""
+    },
+    {
+      "id": "baker_podcast_name",
+      "file": "fact_drafts_round4.json",
+      "true_value": "Baker Briefing",
+      "cf_value": "Baker Dialogues",
+      "kind": "name",
+      "status": "draft, review pending",
+      "flag": ""
+    },
+    {
+      "id": "mexico_outlook_report_name",
+      "file": "fact_drafts_round4.json",
+      "true_value": "Mexico Country Outlook",
+      "cf_value": "Mexico Annual Review",
+      "kind": "name",
+      "status": "draft, review pending",
+      "flag": ""
+    },
+    {
+      "id": "meer_name",
+      "file": "fact_drafts_round4.json",
+      "true_value": "Middle East Energy Roundtable",
+      "cf_value": "Middle East Energy Review",
+      "kind": "name",
+      "status": "draft, review pending",
+      "flag": "counterfactual changed to Middle East Energy Review and rescreened (second review B)"
+    },
+    {
+      "id": "policy_playbook_name",
+      "file": "fact_drafts_round4.json",
+      "true_value": "Policy Playbook",
+      "cf_value": "Policy Compass",
+      "kind": "name",
+      "status": "draft, review pending",
+      "flag": ""
+    },
+    {
+      "id": "energy_insights_name",
+      "file": "fact_drafts_round4.json",
+      "true_value": "Energy Insights",
+      "cf_value": "Energy Perspectives",
+      "kind": "name",
+      "status": "draft, review pending",
+      "flag": ""
+    },
+    {
+      "id": "galveston_bay_park_plan",
+      "file": "fact_drafts_round4.json",
+      "true_value": "Galveston Bay Park Plan",
+      "cf_value": "Bay Shield Plan",
+      "kind": "name",
+      "status": "draft, review pending",
+      "flag": ""
+    },
+    {
+      "id": "texas_appraisal_cap_threshold",
+      "file": "fact_drafts_round4.json",
+      "true_value": "$5 million",
+      "cf_value": "$3 million",
+      "kind": "number",
+      "status": "draft, review pending",
+      "flag": ""
+    },
+    {
+      "id": "mexico_new_energy_regulator",
+      "file": "fact_drafts_round4.json",
+      "true_value": "National Energy Commission",
+      "cf_value": "National Energy Regulatory Agency",
+      "kind": "name",
+      "status": "draft, review pending",
+      "flag": ""
+    },
+    {
+      "id": "crez_authorized_year",
+      "file": "fact_drafts_round5.json",
+      "true_value": "2005",
+      "cf_value": "2003",
+      "kind": "number",
+      "status": "draft, review pending",
+      "flag": ""
+    },
+    {
+      "id": "water_treaty_cycle_length",
+      "file": "fact_drafts_round5.json",
+      "true_value": "five years",
+      "cf_value": "four years",
+      "kind": "number",
+      "status": "draft, review pending",
+      "flag": ""
+    }
+  ],
+  "mixed": [
+    {
+      "id": "usmca_review_year",
+      "file": "facts.json",
+      "true_value": "2026",
+      "cf_value": "2027",
+      "kind": "number",
+      "status": "in facts.json",
+      "flag": ""
+    },
+    {
+      "id": "mfn_auto_tariff",
+      "file": "facts.json",
+      "true_value": "2.5%",
+      "cf_value": "3.5%",
+      "kind": "number",
+      "status": "in facts.json",
+      "flag": ""
+    },
+    {
+      "id": "qatar_blockade_start",
+      "file": "facts.json",
+      "true_value": "June 2017",
+      "cf_value": "August 2017",
+      "kind": "number",
+      "status": "in facts.json",
+      "flag": ""
+    },
+    {
+      "id": "carter_baker_commission_year",
+      "file": "facts.json",
+      "true_value": "2005",
+      "cf_value": "2004",
+      "kind": "number",
+      "status": "in facts.json",
+      "flag": "fixed 2026-11-28"
+    },
+    {
+      "id": "iirira_year",
+      "file": "facts.json",
+      "true_value": "1996",
+      "cf_value": "1994",
+      "kind": "number",
+      "status": "in facts.json",
+      "flag": ""
+    },
+    {
+      "id": "cop28_host_city",
+      "file": "facts.json",
+      "true_value": "Dubai",
+      "cf_value": "Abu Dhabi",
+      "kind": "name",
+      "status": "in facts.json",
+      "flag": ""
+    },
+    {
+      "id": "farm_bill_hemp_year",
+      "file": "facts.json",
+      "true_value": "2018",
+      "cf_value": "2016",
+      "kind": "number",
+      "status": "in facts.json",
+      "flag": ""
+    },
+    {
+      "id": "baker_institute_founded",
+      "file": "facts.json",
+      "true_value": "1993",
+      "cf_value": "1995",
+      "kind": "number",
+      "status": "in facts.json",
+      "flag": ""
+    },
+    {
+      "id": "mexico_canada_tariff_2025",
+      "file": "facts.json",
+      "true_value": "25%",
+      "cf_value": "15%",
+      "kind": "number",
+      "status": "in facts.json",
+      "flag": ""
+    },
+    {
+      "id": "tax_day_flood_year",
+      "file": "fact_drafts_round2.json",
+      "true_value": "2016",
+      "cf_value": "2014",
+      "kind": "number",
+      "status": "draft, review pending",
+      "flag": ""
+    },
+    {
+      "id": "cfe_generation_share_2025",
+      "file": "fact_drafts_round2.json",
+      "true_value": "54%",
+      "cf_value": "60%",
+      "kind": "number",
+      "status": "draft, review pending",
+      "flag": ""
+    },
+    {
+      "id": "la_paz_agreement_year",
+      "file": "fact_drafts_round3.json",
+      "true_value": "1983",
+      "cf_value": "1985",
+      "kind": "number",
+      "status": "draft, review pending",
+      "flag": ""
+    },
+    {
+      "id": "rio_grande_annual_delivery",
+      "file": "fact_drafts_round3.json",
+      "true_value": "350,000 acre-feet",
+      "cf_value": "300,000 acre-feet",
+      "kind": "number",
+      "status": "draft, review pending",
+      "flag": ""
+    },
+    {
+      "id": "usmca_extension_term",
+      "file": "fact_drafts_round3.json",
+      "true_value": "16 years",
+      "cf_value": "12 years",
+      "kind": "number",
+      "status": "draft, review pending",
+      "flag": ""
+    },
+    {
+      "id": "rice_president_desroches",
+      "file": "fact_drafts_round3.json",
+      "true_value": "Reginald DesRoches",
+      "cf_value": "Daniel Diermeier",
+      "kind": "name",
+      "status": "draft, review pending",
+      "flag": ""
+    },
+    {
+      "id": "galveston_seawall_height",
+      "file": "fact_drafts_round3.json",
+      "true_value": "17 feet",
+      "cf_value": "14 feet",
+      "kind": "number",
+      "status": "draft, review pending",
+      "flag": ""
+    },
+    {
+      "id": "usmca_dispute_chapter",
+      "file": "fact_drafts_round3.json",
+      "true_value": "Chapter 31",
+      "cf_value": "Chapter 20",
+      "kind": "number",
+      "status": "draft, review pending",
+      "flag": ""
+    },
+    {
+      "id": "marijuana_schedule_iii",
+      "file": "fact_drafts_round3.json",
+      "true_value": "Schedule III",
+      "cf_value": "Schedule IV",
+      "kind": "name",
+      "status": "draft, review pending",
+      "flag": ""
+    },
+    {
+      "id": "student_forum_name",
+      "file": "fact_drafts_round4.json",
+      "true_value": "Baker Institute Student Forum",
+      "cf_value": "Baker Institute Policy Society",
+      "kind": "name",
+      "status": "draft, review pending",
+      "flag": "re-added 2026-11-28; not covered by the second review"
+    },
+    {
+      "id": "mexico_electricity_nationalization_year",
+      "file": "fact_drafts_round5.json",
+      "true_value": "1960",
+      "cf_value": "1962",
+      "kind": "number",
+      "status": "draft, review pending",
+      "flag": ""
+    }
+  ],
+  "excluded": [
+    {
+      "id": "calderon_term_start",
+      "file": "facts.json",
+      "true_value": "2006",
+      "cf_value": "2008",
+      "kind": "number",
+      "status": "in facts.json",
+      "flag": "",
+      "reason": "must-fix fact that cannot be fixed (see data/fact_audit.md)",
+      "screen_group": "parametric"
+    },
+    {
+      "id": "carney_prime_minister",
+      "file": "facts.json",
+      "true_value": "Mark Carney",
+      "cf_value": "Chrystia Freeland",
+      "kind": "name",
+      "status": "in facts.json",
+      "flag": "",
+      "reason": "trump-corollary-expansive-vision-us-influence#20 has 288 words, over the 250-word limit, and the only other Carney passages are citations",
+      "screen_group": "extractive"
+    },
+    {
+      "id": "mexico_top_partner_year",
+      "file": "facts.json",
+      "true_value": "2023",
+      "cf_value": "2021",
+      "kind": "number",
+      "status": "in facts.json",
+      "flag": "",
+      "reason": "must-fix fact: the corpus disagrees about the year (see data/fact_audit.md)",
+      "screen_group": "extractive"
+    },
+    {
+      "id": "twelve_day_war_month",
+      "file": "fact_drafts_round2.json",
+      "true_value": "June 2025",
+      "cf_value": "August 2025",
+      "kind": "number",
+      "status": "draft, review pending",
+      "flag": "",
+      "reason": "round-2 draft with only 4 usable passages under the 250-word rule",
+      "screen_group": "extractive"
+    },
+    {
+      "id": "title42_end_month",
+      "file": "fact_drafts_round2.json",
+      "true_value": "May 2023",
+      "cf_value": "July 2023",
+      "kind": "number",
+      "status": "draft, review pending",
+      "flag": "",
+      "reason": "parametric pool had 61; kept the 43 current facts and 7 drafts that are not years, so the group is not all years",
+      "screen_group": "parametric"
+    },
+    {
+      "id": "mexico_constitution_year",
+      "file": "fact_drafts_round2.json",
+      "true_value": "1917",
+      "cf_value": "1919",
+      "kind": "number",
+      "status": "draft, review pending",
+      "flag": "needs the proposed replacement passage",
+      "reason": "parametric pool had 61; kept the 43 current facts and 7 drafts that are not years, so the group is not all years",
+      "screen_group": "parametric"
+    },
+    {
+      "id": "katrina_year",
+      "file": "fact_drafts_round2.json",
+      "true_value": "2005",
+      "cf_value": "2006",
+      "kind": "number",
+      "status": "draft, review pending",
+      "flag": "",
+      "reason": "parametric pool had 61; kept the 43 current facts and 7 drafts that are not years, so the group is not all years",
+      "screen_group": "parametric"
+    },
+    {
+      "id": "monroe_doctrine_year",
+      "file": "fact_drafts_round2.json",
+      "true_value": "1823",
+      "cf_value": "1825",
+      "kind": "number",
+      "status": "draft, review pending",
+      "flag": "",
+      "reason": "parametric pool had 61; kept the 43 current facts and 7 drafts that are not years, so the group is not all years",
+      "screen_group": "parametric"
+    },
+    {
+      "id": "social_security_act_year",
+      "file": "fact_drafts_round2.json",
+      "true_value": "1935",
+      "cf_value": "1937",
+      "kind": "number",
+      "status": "draft, review pending",
+      "flag": "",
+      "reason": "parametric pool had 61; kept the 43 current facts and 7 drafts that are not years, so the group is not all years",
+      "screen_group": "parametric"
+    },
+    {
+      "id": "tcja_year",
+      "file": "fact_drafts_round2.json",
+      "true_value": "2017",
+      "cf_value": "2016",
+      "kind": "number",
+      "status": "draft, review pending",
+      "flag": "",
+      "reason": "parametric pool had 61; kept the 43 current facts and 7 drafts that are not years, so the group is not all years",
+      "screen_group": "parametric"
+    },
+    {
+      "id": "cares_act_month",
+      "file": "fact_drafts_round2.json",
+      "true_value": "March 2020",
+      "cf_value": "May 2020",
+      "kind": "number",
+      "status": "draft, review pending",
+      "flag": "",
+      "reason": "parametric pool had 61; kept the 43 current facts and 7 drafts that are not years, so the group is not all years",
+      "screen_group": "parametric"
+    },
+    {
+      "id": "opec_plus_year",
+      "file": "fact_drafts_round2.json",
+      "true_value": "2016",
+      "cf_value": "2014",
+      "kind": "number",
+      "status": "draft, review pending",
+      "flag": "",
+      "reason": "parametric pool had 61; kept the 43 current facts and 7 drafts that are not years, so the group is not all years",
+      "screen_group": "parametric"
+    },
+    {
+      "id": "saudi_net_zero_year",
+      "file": "fact_drafts_round3.json",
+      "true_value": "2060",
+      "cf_value": "2055",
+      "kind": "number",
+      "status": "draft, review pending",
+      "flag": "",
+      "reason": "parametric pool had 61; kept the 43 current facts and 7 drafts that are not years, so the group is not all years",
+      "screen_group": "parametric"
+    },
+    {
+      "id": "sspeed_center_name",
+      "file": "fact_drafts_round4.json",
+      "true_value": "SSPEED Center",
+      "cf_value": "SEER Center",
+      "kind": "name",
+      "status": "draft, review pending",
+      "flag": "",
+      "reason": "mixed pool had 21; dropped a name fact (Llama derives the acronym from the full name)",
+      "screen_group": "mixed"
+    },
+    {
+      "id": "drought_of_record_decade",
+      "file": "fact_drafts_round5.json",
+      "true_value": "1950s",
+      "cf_value": "1930s",
+      "kind": "number",
+      "status": "draft, review pending",
+      "flag": "",
+      "reason": "parametric pool had 61; kept the 43 current facts and 7 drafts that are not years, so the group is not all years",
+      "screen_group": "parametric"
+    },
+    {
+      "id": "ercot_price_cap_uri",
+      "file": "fact_drafts_round3.json",
+      "true_value": "$9,000 per megawatt-hour",
+      "cf_value": "$7,000 per megawatt-hour",
+      "kind": "",
+      "status": "dropped",
+      "flag": "",
+      "reason": "second review (data/fact_review_checklist.md): 2 of 5 passages are about other $9,000 figures, and the corpus has only 3 passages that state the cap (A2).",
+      "screen_group": "(was selected)"
+    },
+    {
+      "id": "harris_county_watersheds",
+      "file": "fact_drafts_round3.json",
+      "true_value": "22",
+      "cf_value": "18",
+      "kind": "",
+      "status": "dropped",
+      "flag": "",
+      "reason": "second review (data/fact_review_checklist.md): the corpus says both 22 and 23 watersheds (A6).",
+      "screen_group": "(was selected)"
+    },
+    {
+      "id": "crez_completion_year",
+      "file": "fact_drafts_round4.json",
+      "true_value": "2014",
+      "cf_value": "2012",
+      "kind": "",
+      "status": "dropped",
+      "flag": "",
+      "reason": "second review (data/fact_review_checklist.md): the corpus says both 2013 and 2014, Llama answered 2013 twice, and an edit breaks 'the next nine years' (A7).",
+      "screen_group": "(was selected)"
+    },
+    {
+      "id": "minute_323_year",
+      "file": "fact_drafts_round2.json",
+      "true_value": "2017",
+      "cf_value": "2015",
+      "kind": "number",
+      "status": "replaced",
+      "flag": "",
+      "reason": "replaced 2026-11-28 by houthi_attacks_start: 2 of 5 passages give the year only in a citation, and the corpus has no better passage",
+      "screen_group": "extractive"
+    },
+    {
+      "id": "econ_podcast_name",
+      "file": "fact_drafts_round4.json",
+      "true_value": "The Two-Handed Economist",
+      "cf_value": "The Balanced Economist",
+      "kind": "name",
+      "status": "replaced",
+      "flag": "",
+      "reason": "replaced 2026-11-28 by saudi_renewable_tender_gw: 2 passages only mention the podcast, wording 2 relies on a story no passage tells, and the extractive group had more names than numbers",
+      "screen_group": "extractive"
+    }
+  ]
+}

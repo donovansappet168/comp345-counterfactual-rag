@@ -27,13 +27,20 @@ MAX_NEW_TOKENS = 192    # max number of tokens used for answer - room for Llama 
                         # the second value after token 64; in a 50-answer test at 512 tokens, every
                         # label was already final by 128 and 96% of answers ended on their own by 192)
 SEED = 345              # uniform seed for repeatability
+REVERSED_DOSES = [1, 2] # values of m for Condition 5, the reversed-order control: the same edited passages, shown
+                        # least similar first, so a passage's position no longer matches its similarity rank.
+                        # Only m = 1 and 2, where one or two edits make each passage's effect easy to read
+                        # (600 prompts for 100 facts, about 3 hours on a Colab L4; added 2026-11-26)
 # Llama 3.1's chat template always adds a system message "Today Date: ...". Its default is
 # 26 Jul 2024, which made Llama call 2026 events "hypothetical". We pin one fixed date, the
 # same in every condition (decided 2026-10-26). Format must be "DD Mon YYYY".
 CHAT_DATE = "26 Oct 2026"
 CHUNK_WORDS = 120       # minimum passage length in words; passages run longer because
                         # chunk() never splits a paragraph (see passages.chunk)
-MAX_FACT_PASSAGE_WORDS = 200  # a fact's passages should fit in what MiniLM reads (~256 tokens)
+MAX_FACT_PASSAGE_WORDS = 250  # longest passage a fact may use (was 200 until 2026-11-26: too few post-2023 facts had
+                              # 5 passages that short). Llama reads the whole passage either way
+RETRIEVER_WORDS = 200   # MiniLM reads only the first ~256 tokens (~200 words), so the sentence stating the fact
+                        # must start within this many words, or the retriever ranks the passage without seeing it
 COPY_SIMILARITY = 0.9   # two sentences are copies if this share of the shorter one's words appear in the other, in order
                         # (a fact's 5 passages must state it in 5 non-identical sentences; since 2026-10-28
                         # they may come from the same document, before that each had to be a different document)

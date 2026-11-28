@@ -99,16 +99,19 @@ def mean(values: list[float]) -> float:
 def rag_rows(rows: list[Row], facts: list[str] | None = None) -> list[Row]:
     """Keep the RAG rows (Conditions 2 and 3), optionally for some facts only.
 
+    Condition 5 rows (reversed order) are left out: they repeat Condition 3's values of m
+    with the passages in a different order, so mixing them in would count those prompts twice.
+
     Args:
         rows: All rows of a run.
         facts: Fact ids to keep, or None for every fact.
 
     Returns:
-        The rows with passages (m = 0 to 5).
+        The rows with passages in retrieval order (m = 0 to 5).
     """
     kept: list[Row] = [] # The RAG rows
     for row in rows: # Sweep over rows
-        if row["condition"] == 1: # Closed-book rows have no m
+        if row["condition"] not in (2, 3): # Closed-book rows have no m, and Condition 5 reorders the passages
             continue
         if facts is not None and row["fact"] not in facts: # Not one of the requested facts
             continue

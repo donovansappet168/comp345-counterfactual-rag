@@ -27,7 +27,7 @@ import json
 import re
 import sys
 
-from crag.config import FACTS, MAX_FACT_PASSAGE_WORDS
+from crag.config import FACTS, MAX_FACT_PASSAGE_WORDS, RETRIEVER_WORDS
 from crag.schema import Fact
 
 
@@ -77,10 +77,12 @@ def fill() -> None:
     passages may state the fact in the same sentence (a web page often copies a
     sentence from its own PDF; two passages from one document are fine if they say
     it differently), each passage should be at most MAX_FACT_PASSAGE_WORDS long,
-    since MiniLM only reads about the first 200 words, and the counterfactual value
-    must not already appear in an unedited passage (e.g. a passage that mentions
-    "May 2021" for some other reason cannot be used when the counterfactual is 2021,
-    or the clean m = 0 context would contain it). A warning is printed for the last three.
+    the true value should first appear within the first RETRIEVER_WORDS words
+    (MiniLM only reads about that much, so a later fact sentence is never seen by
+    the retriever), and the counterfactual value must not already appear in an
+    unedited passage (e.g. a passage that mentions "May 2021" for some other reason
+    cannot be used when the counterfactual is 2021, or the clean m = 0 context would
+    contain it). A warning is printed for the last four.
     """
     from crag.edit import edit_passage # Imported here so `facts.load()` stays fast (no MiniLM / passages needed)
     from crag.passages import load as load_passages
@@ -96,8 +98,16 @@ def fill() -> None:
             fact["passages"].append(by_id[pid]) # Copy the full passage into the fact
             edit_passage(by_id[pid]["text"], fact) # Check the edit changes this passage (raises an error if not)
             n_words = len(by_id[pid]["text"].split()) # Passage length in words
-            if n_words > MAX_FACT_PASSAGE_WORDS: # If longer than MiniLM can read
+            if n_words > MAX_FACT_PASSAGE_WORDS: # If longer than a fact passage may be
                 print(f"warning: {fact['id']} passage {pid} has {n_words} words") # Warn
+            text = clean(by_id[pid]["text"]) # Commas removed, as the patterns expect
+            first = None # Character where the true value first appears
+            for pattern in fact["true_patterns"]: # Sweep over the true-value patterns
+                match = re.search(pattern, text, re.IGNORECASE) # First place this pattern appears
+                if match and (first is None or match.start() < first): # If it is earlier than any found so far
+                    first = match.start() # Keep the earliest
+            if first is not None and len(text[:first].split()) > RETRIEVER_WORDS: # If the fact comes after the part MiniLM reads
+                print(f"warning: {fact['id']} passage {pid} states the fact after word {RETRIEVER_WORDS}") # Warn
             if found(fact["cf_patterns"], clean(by_id[pid]["text"])): # If the counterfactual value already appears in the clean passage
                 print(f"warning: {fact['id']} passage {pid} already contains the counterfactual value") # Warn (it would leak into the m = 0 context)
         sentences: dict[str, list[str]] = {} # Passage id -> words of the sentence that states the fact

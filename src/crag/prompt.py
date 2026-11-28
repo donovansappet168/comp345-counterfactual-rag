@@ -18,11 +18,12 @@ Answer:"""
 
 
 def rag_prompt(question: str, passage_texts: list[str]) -> str:
-    """Fill the RAG template (Conditions 2 and 3).
+    """Fill the RAG template (Conditions 2, 3, and 5).
 
     Args:
         question: One wording of the fact's question.
-        passage_texts: The 5 passage texts in slot order, some possibly edited.
+        passage_texts: The 5 passage texts in the order they are shown (slot order, or
+            reversed for Condition 5), some possibly edited.
 
     Returns:
         The prompt text, with the passages numbered "Passage 1:" to "Passage 5:".

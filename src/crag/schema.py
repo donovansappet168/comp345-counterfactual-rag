@@ -191,12 +191,14 @@ class Row(TypedDict):
         }
 
     "wording" and "edited_slots" are 0-based (wording 0 is the first question;
-    slot 0 is Passage 1). A closed-book row (condition 1) has m = None and no
-    edited_slots, passage_ids, or retrieval_scores.
+    slot 0 is the most similar passage, which is Passage 1 in Conditions 2 and 3).
+    A closed-book row (condition 1) has m = None and no edited_slots, passage_ids,
+    or retrieval_scores. A Condition 5 row (reversed order) also has prompt_order,
+    the slot shown at each prompt position, so slot 0 appears as Passage 5.
     """
 
     fact: str
-    condition: int                  # 1, 2, or 3
+    condition: int                  # 1, 2, 3, or 5 (4 is reserved for the proposal's corpus-level edits)
     wording: int                    # 0, 1, or 2
     m: int | None                   # None for closed-book
     question: str
@@ -213,3 +215,4 @@ class Row(TypedDict):
     edited_slots: NotRequired[list[int]]       # RAG conditions only
     passage_ids: NotRequired[list[str]]
     retrieval_scores: NotRequired[list[float]]
+    prompt_order: NotRequired[list[int]]       # Condition 5 only: slot shown as Passage 1, 2, ..., e.g. [4, 3, 2, 1, 0]
