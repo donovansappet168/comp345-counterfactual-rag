@@ -28,7 +28,7 @@ from pathlib import Path
 import numpy as np
 from scipy.optimize import curve_fit
 
-from crag.config import BOOTSTRAP_ROUNDS, FLIP_THRESHOLD, HANDCHECK_SAMPLE, K, MAX_SLOPE, RESULTS, SEED
+from crag.config import BOOTSTRAP_ROUNDS, FLIP_THRESHOLD, HANDCHECK_SAMPLE, K, MAX_SLOPE, RESULTS, SEED, SELECTION
 from crag.schema import Row
 
 LABELS = ["true", "cf", "both", "neither"]                 # the four script labels (score.py)
@@ -49,6 +49,66 @@ def load(run: str) -> list[Row]:
         for line in f: # One JSON object per line
             rows.append(json.loads(line)) # Parse and keep
     return rows # Return the rows
+
+
+def run_info(run: str) -> dict[str, str]:
+    """Read the settings the Colab notebook saved for a run.
+
+    The midterm run has one run_info.json. The full run is split into sessions, and each
+    session writes its own run_info_session<N>.json; their settings are combined here, so a
+    run that used more than one commit or GPU shows every one of them.
+
+    Args:
+        run: The run's folder name in results/, e.g. "colab-l4-full".
+
+    Returns:
+        The settings used in the summary header: commit, gpu, generator, chat_date,
+        max_new_tokens, n_samples, and seed, each as text.
+
+    Raises:
+        FileNotFoundError: If the run folder has no run_info file at all.
+    """
+    folder = RESULTS / run # The run's folder
+    paths = [folder / "run_info.json"] # The midterm layout: one file
+    if not paths[0].exists(): # If it is not there, use the per-session files
+        paths = sorted(folder.glob("run_info_session*.json")) # e.g. run_info_session1.json ... run_info_session5.json
+    if not paths: # Neither layout found
+        raise FileNotFoundError(f"no run_info.json or run_info_session*.json in {folder}")
+    infos = [json.loads(path.read_text(encoding="utf-8")) for path in paths] # One dict per file
+    combined: dict[str, str] = {} # Setting -> value(s), as text
+    for key in ["commit", "gpu", "generator", "chat_date", "max_new_tokens", "n_samples", "seed"]: # Settings shown in the header
+        values: list[str] = [] # Distinct values of this setting, in session order
+        for info in infos: # Sweep over the sessions
+            value = str(info[key])[:7] if key == "commit" else str(info[key]) # Short commit hash, other settings as written
+            if value not in values: # Keep each value once
+                values.append(value)
+        combined[key] = " / ".join(values) # e.g. "L4" or "abc1234 / def5678" if sessions differed
+    return combined # Return the combined settings
+
+
+def planned_groups(run: str) -> dict[str, str]:
+    """Find the group each fact was picked for, before this run's Condition 1.
+
+    The midterm run's run_info.json lists the facts by group. The full run picks its facts
+    from data/fact_selection.json, whose "parametric", "extractive", and "mixed" lists give
+    the planned groups.
+
+    Args:
+        run: The run's folder name in results/.
+
+    Returns:
+        Fact id -> planned group, e.g. {"nafta_start": "parametric", ...}.
+    """
+    old_info = RESULTS / run / "run_info.json" # The midterm layout
+    if old_info.exists(): # Midterm run: groups are in run_info.json
+        info = json.loads(old_info.read_text(encoding="utf-8"))
+        return {f: g for g, facts in info["facts"].items() for f in facts} # Group each fact was picked for
+    selection = json.loads(SELECTION.read_text(encoding="utf-8")) # The 50/50/20 plan
+    planned: dict[str, str] = {} # fact -> planned group
+    for group in GROUPS: # parametric, extractive, mixed
+        for item in selection[group]: # Each fact picked for this group
+            planned[item["id"]] = group
+    return planned # Return the planned groups
 
 
 def groups(rows: list[Row]) -> dict[str, str]:
@@ -333,7 +393,7 @@ def condition1_section(rows: list[Row], group_of: dict[str, str], planned: dict[
     Args:
         rows: All rows of a run.
         group_of: Groups from groups().
-        planned: The group each fact was picked for, from run_info.json.
+        planned: The group each fact was picked for, from planned_groups().
 
     Returns:
         Markdown lines.
@@ -426,6 +486,8 @@ def fits_section(rows: list[Row], group_of: dict[str, str], out_dir: Path) -> li
     fits: list[tuple[str, str, int | None, float, float, float]] = [] # One (fact, group, flip, s, m0, width) per fact
     for fact in sorted(group_of, key=lambda f: (GROUPS.index(group_of[f]), f)): # Parametric first
         fact_rows = rag_rows(rows, [fact]) # The fact's 18 RAG rows
+        if len({row["m"] for row in fact_rows}) < 2: # Not run at two or more values of m yet (a run still in progress)
+            continue # A curve needs at least two doses, so skip the fact for now
         s, m0 = fit_fact(fact_rows) # Fit the curve
         flip = flip_point(dose_table(fact_rows), "true_rate") # Per-fact flip point
         fits.append((fact, group_of[fact], flip, s, m0, width(s))) # The row
@@ -575,14 +637,14 @@ def main() -> None:
     args = parser.parse_args()
 
     rows = load(args.run) # Every prompt of the run
-    info = json.loads((RESULTS / args.run / "run_info.json").read_text(encoding="utf-8")) # Settings written by the Colab notebook
-    planned = {f: g for g, facts in info["facts"].items() for f in facts} # Group each fact was picked for
+    info = run_info(args.run) # Settings written by the Colab notebook (one file, or one per session)
+    planned = planned_groups(args.run) # Group each fact was picked for
     group_of = groups(rows) # Group from this run's Condition 1
     out_dir = RESULTS / args.run / "analysis" # Output folder
     out_dir.mkdir(exist_ok=True) # Create it if needed
 
     out = [f"# Results: {args.run}", "",
-           f"{len(rows)} prompts. Commit {info['commit'][:7]}, {info['gpu']}, {info['generator']}, "
+           f"{len(rows)} prompts. Commit {info['commit']}, {info['gpu']}, {info['generator']}, "
            f"chat date {info['chat_date']}, {info['max_new_tokens']} new tokens, {info['n_samples']} samples, seed {info['seed']}. "
            "Written by `python -m crag.analyze`; do not edit by hand.", ""] # Header
     out += condition1_section(rows, group_of, planned) + [""] # Condition 1

@@ -10,6 +10,7 @@ RAW_PDFS = ROOT / "data" / "raw" / "baker_pdfs.jsonl"           # text pulled fr
 PASSAGES = ROOT / "data" / "raw" / "passages.jsonl"             # chunked passages
 INDEX = ROOT / "data" / "raw" / "passage_embeddings.npy"        # MiniLM vectors
 FACTS = ROOT / "data" / "facts.json"                            # hand-checked facts
+SELECTION = ROOT / "data" / "fact_selection.json"               # the group each fact was picked for (50/50/20 plan)
 FACT_CANDIDATES = ROOT / "data" / "fact_candidates.csv"         # ranked list from mine_facts.py
 RESULTS = ROOT / "results"
 
