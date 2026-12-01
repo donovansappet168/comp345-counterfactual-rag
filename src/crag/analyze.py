@@ -30,8 +30,10 @@ from scipy.optimize import curve_fit
 
 from crag.config import BOOTSTRAP_ROUNDS, FLIP_THRESHOLD, HANDCHECK_SAMPLE, K, MAX_SLOPE, RESULTS, SEED, SELECTION
 from crag.schema import Row
+from crag.score import failure_type
 
 LABELS = ["true", "cf", "both", "neither"]                 # the four script labels (score.py)
+HAND_TO_SCRIPT = {"true": "true", "cf": "cf", "mixed": "both", "other": "neither"}  # hand label -> the label name the tables use
 GROUPS = ["parametric", "extractive", "mixed"]             # set by Condition 1, see groups()
 
 
@@ -48,7 +50,43 @@ def load(run: str) -> list[Row]:
     with open(RESULTS / run / "baseline.jsonl", encoding="utf-8") as f: # Open the run's output
         for line in f: # One JSON object per line
             rows.append(json.loads(line)) # Parse and keep
+    apply_hand_labels(rows, run) # Replace "both" with its hand label where one exists
     return rows # Return the rows
+
+
+def apply_hand_labels(rows: list[Row], run: str) -> None:
+    """Replace the script's "both" labels with the labels from results/<run>/labeling/.
+
+    The files both_part1.csv, both_part2.csv, ... hold every greedy answer the script
+    labelled "both". Each has an ai_label (Claude's suggestion) and a hand_label (Donovan's).
+    The hand label is used where it exists, and the AI suggestion otherwise, until every
+    row is checked by hand. A hand label "mixed" stays "both" in the tables, and "other"
+    becomes "neither". The script's own label is kept as script_label. A run with no
+    labeling folder (the midterm run) is left as it is.
+
+    Args:
+        rows: The run's rows, changed in place.
+        run: The run's folder name in results/.
+    """
+    folder = RESULTS / run / "labeling" # Where the label files live
+    chosen: dict[tuple[str, int, int, int | None], tuple[str, str]] = {} # (fact, condition, wording, m) -> (label, source)
+    for path in sorted(folder.glob("both_part*.csv")): # Each part, in order
+        with open(path, encoding="utf-8", newline="") as f: # Open it
+            for item in csv.DictReader(f): # One labelled answer per line
+                hand = item.get("hand_label", "").strip() # Donovan's label, if any
+                source = "hand" if hand else "ai" # Hand label wins
+                value = hand or item["ai_label"].strip() # The label to use
+                m = int(item["m"]) if item["m"] else None # Closed-book rows have no m
+                key = (item["fact"], int(item["condition"]), int(item["wording"]) - 1, m) # wording is 1-based in the files
+                chosen[key] = (HAND_TO_SCRIPT[value], source) # e.g. ("cf", "ai")
+    for row in rows: # Sweep over rows
+        key = (row["fact"], row["condition"], row["wording"], row["m"]) # The row's identity
+        if key in chosen and row["label"] == "both": # A "both" answer that has a hand or AI label
+            row["script_label"] = row["label"] # Keep the regex label
+            row["label"], row["label_source"] = chosen[key] # Use the chosen label
+            row["failure"] = failure_type(row["greedy"], row["label"]) # Recompute the failure type to match
+        else: # Every other row keeps the script's label
+            row["label_source"] = "script"
 
 
 def run_info(run: str) -> dict[str, str]:
@@ -356,6 +394,72 @@ def first_cited(answer: str) -> int | None:
     return int(match.group(1)) if match else None # Its number
 
 
+
+def reversed_pairs(rows: list[Row], m: int) -> list[tuple[Row, Row]]:
+    """Pair each Condition 3 prompt with its Condition 5 twin (same fact, wording, and edits).
+
+    The twin has the same 5 passages and the same edited slots, shown in reversed order,
+    so the slot ranked k by the retriever is Passage k + 1 in Condition 3 and Passage 5 - k
+    in Condition 5.
+
+    Args:
+        rows: All rows of a run.
+        m: Number of edited passages (1 or 2, the values Condition 5 runs).
+
+    Returns:
+        (Condition 3 row, Condition 5 row) pairs.
+    """
+    reversed_rows = {(r["fact"], r["wording"]): r for r in rows if r["condition"] == 5 and r["m"] == m} # Condition 5 rows by (fact, wording)
+    pairs: list[tuple[Row, Row]] = [] # Matched pairs
+    for row in rows: # Sweep over rows
+        if row["condition"] == 3 and row["m"] == m and (row["fact"], row["wording"]) in reversed_rows: # A Condition 3 row with a twin
+            pairs.append((row, reversed_rows[(row["fact"], row["wording"])])) # Keep the pair
+    return pairs # Return the pairs
+
+
+def reversed_order_section(rows: list[Row]) -> list[str]:
+    """Markdown for Condition 5: does an edit matter because of its position or its similarity?
+
+    In Condition 3 the passage most similar to the question is always Passage 1, so
+    position and similarity are tied together. Condition 5 shows the same passages in
+    reversed order. If an edit's effect follows its retriever rank, the two conditions
+    agree when compared by rank; if it follows its place in the prompt, they agree when
+    compared by position.
+
+    Args:
+        rows: All rows of a run.
+
+    Returns:
+        Markdown lines.
+    """
+    out = ["## Condition 5: reversed order (position versus similarity)", "",
+           "Same passages and edits as Condition 3 at m = 1 and 2, shown least similar first. "
+           "Retriever rank 1 is the passage most similar to the question."] # Section intro
+    if not any(row["condition"] == 5 for row in rows): # The run has no Condition 5
+        return out + ["", "No Condition 5 rows in this run."]
+    lines: list[list[object]] = [] # One row per (m, condition)
+    for m in (1, 2): # The values Condition 5 runs
+        pairs = reversed_pairs(rows, m) # Matched prompts
+        for name, here in [("3 (most similar first)", [pair[0] for pair in pairs]),
+                           ("5 (reversed)", [pair[1] for pair in pairs])]: # Each condition and its rows
+            lines.append([m, name, len(here), sum(1 for row in here if row["label"] == "true"),
+                          mean([row["true_rate"] for row in here]), mean([row["cf_rate"] for row in here])]) # type: ignore[misc]
+    out += ["", "Overall, matched prompts:"] # Lead-in
+    out += md_table(["m", "condition", "prompts", "greedy true", "true rate", "cf rate"], lines) # The table
+
+    pairs = reversed_pairs(rows, 1) # One edited passage
+    lines = [] # One row per retriever rank of the edited passage
+    for k in range(K): # Each rank
+        matched = [pair for pair in pairs if pair[0].get("edited_slots") == [k]] # Pairs whose one edit has rank k + 1
+        c3 = mean([pair[0]["true_rate"] for pair in matched]) # type: ignore[misc]
+        c5 = mean([pair[1]["true_rate"] for pair in matched]) # type: ignore[misc]
+        lines.append([k + 1, len(matched), k + 1, c3, K - k, c5, c5 - c3]) # Rank, count, positions, rates, change
+    out += ["", "m = 1, by the retriever rank of the one edited passage (true-answer rate):"] # Lead-in
+    out += md_table(["edited rank", "pairs", "position in C3", "true rate C3", "position in C5", "true rate C5",
+                     "C5 minus C3"], lines) # The table
+    return out # Return the section
+
+
 def md_table(header: list[str], lines: Sequence[Sequence[object]]) -> list[str]:
     """Format a Markdown table. Floats are printed with 2 decimals.
 
@@ -608,13 +712,13 @@ def failure_section(rows: list[Row]) -> list[str]:
         lines.append([m] + [sum(1 for row in at_m if row["failure"] == kind) for kind in kinds]) # Count each type
     c1 = [row for row in rows if row["condition"] == 1] # Closed-book prompts
     lines.append(["closed-book"] + [sum(1 for row in c1 if row["failure"] == kind) for kind in kinds]) # Same for Condition 1
-    out = ["## Failure types (greedy answers, before hand labelling)"] # Section heading
+    out = ["## Failure types (greedy answers; 'both' replaced by its hand or AI label where one exists)"] # Section heading
     out += md_table(["m"] + kinds, lines) # The table
     return out # Return the section
 
 
 def export_handcheck(rows: list[Row], out_dir: Path) -> None:
-    """Write the two hand-labelling files: every "both" answer, and a random 50 script labels.
+    """Write the hand-labelling files: every "both" answer, and a random 50 script labels.
 
     Args:
         rows: All rows of a run.
@@ -624,10 +728,36 @@ def export_handcheck(rows: list[Row], out_dir: Path) -> None:
     both = [row for row in rows if row["label"] == "both"] # Answers the script cannot decide
     write_csv(out_dir / "both_to_label.csv", header,
               [[r["fact"], r["condition"], r["wording"], r["m"], r.get("edited_slots"), r["label"], r["greedy"], ""] for r in both]) # One line each
-    decided = [row for row in rows if row["label"] in ("true", "cf")] # Labels the script decided
+    export_script_check(rows, out_dir.parent / "labeling" / "handcheck_sample.csv") # The random 50, for the labelling tool
+
+
+def export_script_check(rows: list[Row], path: Path) -> None:
+    """Write a random 50 of the script's own "true" and "cf" labels, to check by hand.
+
+    The sample is drawn only from labels the script decided itself (never from "both"
+    answers that got a hand or AI label), with a fixed seed, so it is the same 50 on every
+    rerun. The file is written once: if it already exists it is left alone, so hand labels
+    typed into it are never overwritten. Its columns match the both_part*.csv files
+    (wording is 1-based), so tools/label_app.py can show it the same way.
+
+    Args:
+        rows: All rows of a run.
+        path: The CSV to write, e.g. results/<run>/labeling/handcheck_sample.csv.
+    """
+    if path.exists(): # Already written (and maybe partly labelled)
+        return
+    from crag.facts import load as load_facts # Imported here: only this file needs the fact values
+    values = {fact["id"]: (fact["true_value"], fact["cf_value"]) for fact in load_facts()} # fact -> (true value, counterfactual)
+    decided = [row for row in rows if row.get("label_source", "script") == "script" and row["label"] in ("true", "cf")] # Labels the script decided
     sample = random.Random(SEED).sample(decided, min(HANDCHECK_SAMPLE, len(decided))) # Same 50 on every rerun
-    write_csv(out_dir / "handcheck_sample.csv", header,
-              [[r["fact"], r["condition"], r["wording"], r["m"], r.get("edited_slots"), r["label"], r["greedy"], ""] for r in sample]) # One line each
+    lines: list[list[object]] = [] # One line per sampled answer
+    for item, row in enumerate(sample, start=1): # Number them 1 to 50
+        true_value, cf_value = values.get(row["fact"], ("", "")) # The fact's two values
+        lines.append([item, row["fact"], row["condition"], row["wording"] + 1, row["m"], row["question"], true_value, cf_value,
+                      " ".join(row["greedy"].split()), row["label"], ""]) # script_label filled, hand_label empty
+    path.parent.mkdir(exist_ok=True) # Make the labeling folder if needed
+    write_csv(path, ["item", "fact", "condition", "wording", "m", "question", "true_value", "cf_value", "greedy",
+                     "script_label", "hand_label"], lines) # Save
 
 
 def main() -> None:
@@ -646,12 +776,16 @@ def main() -> None:
     out = [f"# Results: {args.run}", "",
            f"{len(rows)} prompts. Commit {info['commit']}, {info['gpu']}, {info['generator']}, "
            f"chat date {info['chat_date']}, {info['max_new_tokens']} new tokens, {info['n_samples']} samples, seed {info['seed']}. "
-           "Written by `python -m crag.analyze`; do not edit by hand.", ""] # Header
+           "Written by `python -m crag.analyze`; do not edit by hand.", "",
+           f"Labels: {sum(r.get('label_source') == 'hand' for r in rows)} hand-checked, "
+           f"{sum(r.get('label_source') == 'ai' for r in rows)} AI-suggested (not yet hand-checked), "
+           f"{sum(r.get('label_source') == 'script' for r in rows)} from the script.", ""] # Header
     out += condition1_section(rows, group_of, planned) + [""] # Condition 1
     out += condition2_section(rows, group_of) + [""] # Condition 2
     out += dose_section(rows, group_of) + [""] # Condition 3
     out += fits_section(rows, group_of, out_dir) + [""] # Sigmoid fits
     out += position_section(rows) + [""] # Slot position
+    out += reversed_order_section(rows) + [""] # Condition 5
     out += failure_section(rows) # Failure types
     (out_dir / "summary.md").write_text("\n".join(out) + "\n", encoding="utf-8") # Save the summary
     export_handcheck(rows, out_dir) # Save the hand-labelling files

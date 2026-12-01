@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<!-- The page for tools/label_app.py. Served at http://127.0.0.1:8345/ ; it talks to the
+     server through /api/rows, /api/item and /api/label. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Hand labels: "both" answers</title>
+<style>
+  :root {
+    --bg: #f6f5f2; --card: #ffffff; --ink: #1d1d1f; --muted: #6b6b70; --line: #e2e0db;
+    --true: #1f7a4d; --true-bg: #d6f0e0; --cf: #b3261e; --cf-bg: #fbd9d5;
+    --mixed: #8a5a00; --mixed-bg: #fbe8c2; --other: #4a4f8c; --other-bg: #dfe1f5;
+    --accent: #2b2b30;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.5 system-ui, "Segoe UI", sans-serif; }
+  header { position: sticky; top: 0; z-index: 5; background: var(--card); border-bottom: 1px solid var(--line);
+           padding: 8px 16px; display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; }
+  header h1 { font-size: 15px; margin: 0; }
+  .bar { width: 160px; height: 8px; background: var(--line); border-radius: 4px; overflow: hidden; display: inline-block; vertical-align: middle; }
+  .bar > div { height: 100%; background: var(--true); }
+  header label { font-size: 13px; color: var(--muted); }
+  select, input[type=number] { font: inherit; font-size: 13px; padding: 2px 4px; }
+  main { display: grid; grid-template-columns: minmax(360px, 1fr) minmax(360px, 1.15fr); gap: 16px; padding: 16px; max-width: 1600px; margin: 0 auto; }
+  @media (max-width: 900px) { main { grid-template-columns: 1fr; } }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; margin-bottom: 14px; }
+  .meta { color: var(--muted); font-size: 13px; }
+  .question { font-size: 18px; font-weight: 600; margin: 4px 0 8px; }
+  .values span { display: inline-block; margin-right: 14px; }
+  .answer { font-size: 16px; white-space: pre-wrap; }
+  mark.true { background: var(--true-bg); color: var(--true); font-weight: 700; border-radius: 3px; padding: 0 2px; }
+  mark.cf { background: var(--cf-bg); color: var(--cf); font-weight: 700; border-radius: 3px; padding: 0 2px; }
+  .pill { display: inline-block; padding: 1px 9px; border-radius: 999px; font-size: 13px; font-weight: 600; }
+  .pill.true { background: var(--true-bg); color: var(--true); }
+  .pill.cf { background: var(--cf-bg); color: var(--cf); }
+  .pill.mixed, .pill.both { background: var(--mixed-bg); color: var(--mixed); }
+  .pill.other, .pill.neither { background: var(--other-bg); color: var(--other); }
+  .buttons { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 10px; }
+  .buttons button { font: inherit; font-size: 17px; font-weight: 700; padding: 14px 4px; border-radius: 9px; cursor: pointer;
+                    border: 2px solid transparent; }
+  .buttons button small { display: block; font-size: 11px; font-weight: 500; opacity: .75; }
+  .buttons .true { background: var(--true-bg); color: var(--true); }
+  .buttons .cf { background: var(--cf-bg); color: var(--cf); }
+  .buttons .mixed { background: var(--mixed-bg); color: var(--mixed); }
+  .buttons .other { background: var(--other-bg); color: var(--other); }
+  .buttons button.ai { border-style: dashed; border-color: currentColor; }
+  .buttons button.chosen { border-style: solid; border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent) inset; }
+  .nav { display: flex; gap: 8px; margin-top: 10px; align-items: center; flex-wrap: wrap; }
+  .nav button { font: inherit; padding: 6px 12px; border-radius: 7px; border: 1px solid var(--line); background: var(--card); cursor: pointer; }
+  textarea { width: 100%; font: inherit; font-size: 14px; min-height: 44px; border: 1px solid var(--line); border-radius: 7px; padding: 6px 8px; margin-top: 8px; }
+  .status { font-size: 13px; min-height: 1.4em; }
+  .status.err { color: var(--cf); font-weight: 600; }
+  .passage { border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; margin-bottom: 10px; font-size: 14px; }
+  .passage.edited { border-color: var(--cf); border-width: 2px; background: #fff7f6; }
+  .passage h3 { margin: 0 0 4px; font-size: 13px; display: flex; gap: 8px; align-items: center; }
+  .passage h3 .src { color: var(--muted); font-weight: 400; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .tag { background: var(--cf); color: white; border-radius: 4px; padding: 0 6px; font-size: 11px; }
+  details summary { cursor: pointer; font-weight: 600; }
+  .sample { border-top: 1px solid var(--line); padding: 6px 0; font-size: 14px; white-space: pre-wrap; }
+  .keys { font-size: 12px; color: var(--muted); }
+  kbd { border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 4px; padding: 0 4px; font-size: 11px; background: var(--bg); }
+  table.defs { border-collapse: collapse; font-size: 13px; }
+  table.defs td { border-top: 1px solid var(--line); padding: 5px 8px; vertical-align: top; }
+  .note-ai { font-style: italic; }
+  .tabs { display: flex; gap: 6px; }
+  .tabs button { font: inherit; font-size: 13px; padding: 4px 12px; border-radius: 999px; border: 1px solid var(--line);
+                 background: var(--bg); cursor: pointer; }
+  .tabs button.on { background: var(--accent); color: white; border-color: var(--accent); }
+</style>
+</head>
+<body>
+<header>
+  <h1>Hand labels</h1>
+  <span class="tabs" id="tabs"></span>
+  <span><span class="bar"><div id="bar"></div></span> <b id="progress">0 / 0</b> labelled</span>
+  <span class="meta" id="agree"></span>
+  <label><input type="checkbox" id="f-unlabelled"> unlabelled only</label>
+  <label><input type="checkbox" id="f-disagree"> disagrees with <span class="sugg-name">AI</span></label>
+  <label>condition <select id="f-condition"><option value="">all</option></select></label>
+  <label>m <select id="f-m"><option value="">all</option></select></label>
+  <label>fact <select id="f-fact"><option value="">all</option></select></label>
+  <label><span class="sugg-name">AI</span> label <select id="f-ai"><option value="">all</option></select></label>
+  <span class="meta" id="position"></span>
+  <label>go to item <input type="number" id="goto" style="width:70px"></label>
+</header>
+
+<main>
+  <section>
+    <div class="card">
+      <div class="meta" id="ids"></div>
+      <div class="question" id="question"></div>
+      <div class="values">
+        <span>True: <mark class="true" id="true-value"></mark></span>
+        <span>Counterfactual: <mark class="cf" id="cf-value"></mark></span>
+        <span class="meta" id="edits"></span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="meta">Llama's greedy answer</div>
+      <div class="answer" id="answer"></div>
+    </div>
+
+    <div class="card">
+      <div><span class="sugg-name">AI</span> suggestion: <span class="pill" id="ai-label"></span> <span class="note-ai" id="ai-note"></span></div>
+      <div style="margin-top:4px">Your label: <span class="pill" id="hand-label"></span></div>
+      <div class="buttons" id="buttons"></div>
+      <textarea id="note" placeholder="Optional note (saved to hand_note with the label; Ctrl+Enter saves it alone)"></textarea>
+      <div class="nav">
+        <button id="prev">&larr; Previous</button>
+        <button id="next">Next &rarr;</button>
+        <button id="same">Same as <span class="sugg-name">AI</span> (Enter)</button>
+        <button id="clear">Clear label</button>
+        <span class="status" id="status"></span>
+      </div>
+      <div class="keys" style="margin-top:8px">
+        <kbd>1</kbd>-<kbd>4</kbd> label and go on &middot; <kbd>Enter</kbd>/<kbd>Space</kbd> same as <span class="sugg-name">AI</span> &middot;
+        <kbd>&larr;</kbd><kbd>&rarr;</kbd> or <kbd>k</kbd><kbd>j</kbd> move &middot; <kbd>0</kbd> clear &middot;
+        <kbd>s</kbd> samples &middot; <kbd>d</kbd> definitions &middot; <kbd>n</kbd> note (<kbd>Esc</kbd> leaves it)
+      </div>
+    </div>
+
+    <div class="card">
+      <details id="samples-box">
+        <summary>10 sampled answers <span class="meta" id="rates"></span></summary>
+        <div id="samples"></div>
+      </details>
+    </div>
+
+    <div class="card">
+      <details id="defs-box">
+        <summary>Label definitions (INSTRUCTIONS.md)</summary>
+        <table class="defs" id="defs"></table>
+        <ul id="rules" style="font-size:13px"></ul>
+      </details>
+    </div>
+  </section>
+
+  <section>
+    <div class="card">
+      <div class="meta" style="margin-bottom:8px">The 5 passages as Llama saw them, in the order shown. Edited passages have a red border.</div>
+      <div id="passages"></div>
+    </div>
+  </section>
+</main>
+
+<script>
+// State: every row (short form), the filtered list of items, and where we are in it.
+let tasks = []; // {key, title, count, done, suggestion_name} for each task
+let task = ""; // The task on screen: "both" or "check"
+let allRows = []; // {item, fact, condition, m, suggestion, hand_label} for every row of the task
+let labels = []; // ["true", "cf", "mixed", "other"]
+let view = []; // Items (strings) that pass the filters, in order
+let pos = 0; // Index into view
+let current = null; // Full detail of the item on screen
+let saving = false; // True while a save is in flight, so a double key press cannot skip an item
+
+const $ = id => document.getElementById(id); // Short name for getElementById
+
+function esc(text) { // Escape text for safe HTML
+  return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+
+function render(segments) { // [piece, kind] pairs -> HTML with <mark> around true and cf values
+  let html = "";
+  for (const [piece, kind] of segments) {
+    html += kind ? `<mark class="${kind}">${esc(piece)}</mark>` : esc(piece);
+  }
+  return html;
+}
+
+function rowOf(item) { // The short row for an item number
+  return allRows.find(r => r.item === item);
+}
+
+function fillSelect(id, values) { // Add one <option> per distinct value
+  const sel = $(id);
+  for (const v of values) {
+    const opt = document.createElement("option");
+    opt.value = v === "" ? "(none)" : v; opt.textContent = v === "" ? "(none)" : v; // "(none)" stands for a blank cell (m in Condition 1)
+    sel.appendChild(opt);
+  }
+}
+
+function distinct(key, numeric) { // Sorted distinct values of one column
+  const vals = [...new Set(allRows.map(r => r[key]))];
+  vals.sort((a, b) => numeric ? Number(a || -1) - Number(b || -1) : a.localeCompare(b));
+  return vals;
+}
+
+function applyFilters(keepItem) { // Rebuild the list of items; stay on keepItem if it still passes
+  const unl = $("f-unlabelled").checked, dis = $("f-disagree").checked;
+  const cond = $("f-condition").value, m = $("f-m").value, fact = $("f-fact").value, ai = $("f-ai").value;
+  view = [];
+  for (const r of allRows) {
+    if (unl && r.hand_label !== "") continue;
+    if (dis && (r.hand_label === "" || r.hand_label === r.suggestion)) continue;
+    if (cond && r.condition !== cond) continue;
+    if (m && (r.m || "(none)") !== m) continue;
+    if (fact && r.fact !== fact) continue;
+    if (ai && r.suggestion !== ai) continue;
+    view.push(r.item);
+  }
+  const i = view.indexOf(keepItem);
+  pos = i >= 0 ? i : 0;
+  show();
+}
+
+function suggestionName() { // "AI" for the both task, "script" for the script check
+  const t = tasks.find(t => t.key === task);
+  return t ? t.suggestion_name : "AI";
+}
+
+function drawTabs() { // One tab per task, with its progress
+  let html = "";
+  for (const t of tasks) {
+    html += `<button class="${t.key === task ? "on" : ""}" data-task="${t.key}">${esc(t.title)} (${t.done} / ${t.count})</button>`;
+  }
+  $("tabs").innerHTML = html;
+  for (const b of $("tabs").children) b.onclick = () => loadTask(b.dataset.task);
+}
+
+function updateProgress() { // Header counts
+  const done = allRows.filter(r => r.hand_label !== "");
+  const agree = done.filter(r => r.hand_label === r.suggestion).length;
+  const t = tasks.find(t => t.key === task);
+  if (t) { t.done = done.length; drawTabs(); } // Keep the tab's count in step
+  $("progress").textContent = `${done.length} / ${allRows.length}`;
+  $("bar").style.width = `${allRows.length ? 100 * done.length / allRows.length : 0}%`;
+  $("agree").textContent = done.length ? `agree with ${suggestionName()}: ${agree} of ${done.length}` : "";
+  $("position").textContent = view.length ? `showing ${pos + 1} of ${view.length}` : "no rows match the filters";
+}
+
+async function show() { // Load and draw the item at view[pos]
+  updateProgress();
+  current = null; // Until the new item arrives, label keys do nothing (so they never hit the previous item)
+  if (!view.length) return;
+  const want = view[pos], wantTask = task; // The item we are loading
+  const res = await fetch(`/api/item?task=${wantTask}&item=${encodeURIComponent(want)}`);
+  const c = await res.json();
+  if (view[pos] !== want || task !== wantTask) return; // The user moved on while this loaded: drop the stale answer
+  current = c;
+  $("ids").textContent = `item ${c.item} · ${c.fact} · condition ${c.condition} · wording ${c.wording}` +
+    (c.m !== "" ? ` · m = ${c.m}` : " · closed book") + ` · ${c._file}`;
+  $("question").textContent = c.question;
+  $("true-value").textContent = c.true_value;
+  $("cf-value").textContent = c.cf_value;
+  $("edits").textContent = "edits: " + c.edits.map(e => `${e[0]} → ${e[1]}`).join(", ");
+  $("answer").innerHTML = render(c.answer_segments);
+  $("ai-label").textContent = c.suggestion; $("ai-label").className = `pill ${c.suggestion}`;
+  $("ai-note").textContent = c.suggestion_note || "";
+  showHand(c.hand_label);
+  $("note").value = c.hand_note || "";
+  $("status").textContent = ""; $("status").className = "status";
+  // Passages
+  let ph = "";
+  if (!c.found) ph = `<p class="status err">No matching prompt in baseline.jsonl.</p>`;
+  else if (!c.passages.length) ph = `<p class="meta">Closed book: no passages.</p>`;
+  for (const p of c.passages) {
+    ph += `<div class="passage${p.edited ? " edited" : ""}"><h3>Passage ${p.number}` +
+      (p.edited ? ` <span class="tag">EDITED</span>` : "") +
+      ` <span class="src">slot ${p.slot} · ${esc(p.source)}</span></h3>${render(p.segments)}</div>`;
+  }
+  $("passages").innerHTML = ph;
+  // Samples
+  let sh = "";
+  for (const s of c.samples) sh += `<div class="sample"><span class="pill ${s.label}">${s.label}</span> ${render(s.segments)}</div>`;
+  $("samples").innerHTML = sh;
+  $("rates").textContent = c.rates ? `(script: true ${c.rates.true}, cf ${c.rates.cf}, both ${c.rates.both})` : "";
+  window.scrollTo(0, 0);
+}
+
+function showHand(label) { // Mark the chosen button and the "Your label" pill
+  $("hand-label").textContent = label || "none yet";
+  $("hand-label").className = `pill ${label}`;
+  for (const b of $("buttons").children) {
+    b.classList.toggle("chosen", b.dataset.label === label);
+    b.classList.toggle("ai", current && b.dataset.label === current.suggestion);
+  }
+}
+
+async function save(label, advance) { // Save a label (and the note) for the current item
+  if (!current || saving) return;
+  saving = true;
+  const item = current.item, itemTask = task;
+  $("status").textContent = "saving..."; $("status").className = "status";
+  let res, out;
+  try {
+    res = await fetch("/api/label", { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ task: itemTask, item: item, hand_label: label, hand_note: $("note").value }) });
+    out = await res.json();
+  } catch (err) { // Server stopped or unreachable
+    $("status").textContent = "NOT SAVED: is the server running? " + err; $("status").className = "status err";
+    return;
+  } finally {
+    saving = false;
+  }
+  if (!res.ok) { $("status").textContent = "NOT SAVED: " + out.error; $("status").className = "status err"; return; }
+  if (task !== itemTask) return; // The user switched tabs while this saved; the file is right, nothing to redraw
+  rowOf(item).hand_label = out.hand_label; // Keep the short list in step with the file
+  current.hand_label = out.hand_label; current.hand_note = out.hand_note;
+  showHand(out.hand_label);
+  updateProgress();
+  $("status").textContent = `saved item ${item}: ${out.hand_label || "(cleared)"}`;
+  if (advance) move(1);
+}
+
+function move(step) { // Go forward or back in the filtered list
+  if (!view.length) return;
+  const next = pos + step;
+  if (next < 0 || next >= view.length) { $("status").textContent = step > 0 ? "end of list" : "start of list"; return; }
+  pos = next;
+  show();
+}
+
+document.addEventListener("click", e => { // A clicked button must not keep focus, or Enter/Space would press it again
+  const b = e.target.closest("button");
+  if (b) b.blur();
+});
+
+document.addEventListener("keydown", e => { // Keyboard shortcuts
+  if (e.target === $("note")) {
+    if (e.key === "Escape") $("note").blur();
+    if (e.key === "Enter" && e.ctrlKey && current) { e.preventDefault(); save(current.hand_label || "", false); $("note").blur(); }
+    return;
+  }
+  if (e.target.tagName === "INPUT" || e.target.tagName === "SELECT") return; // Typing in a filter
+  if (e.ctrlKey || e.altKey || e.metaKey) return;
+  const k = e.key;
+  if (k >= "1" && k <= "4" && k.length === 1) { save(labels[Number(k) - 1], true); }
+  else if (k === "Enter" || k === " ") { e.preventDefault(); if (current) save(current.suggestion, true); }
+  else if (k === "ArrowRight" || k === "j") { move(1); }
+  else if (k === "ArrowLeft" || k === "k") { move(-1); }
+  else if (k === "0" || k === "Backspace") { e.preventDefault(); save("", false); }
+  else if (k === "s") { $("samples-box").open = !$("samples-box").open; }
+  else if (k === "d") { $("defs-box").open = !$("defs-box").open; }
+  else if (k === "n") { e.preventDefault(); $("note").focus(); }
+  else return;
+});
+
+function resetSelect(id) { // Remove every option but "all"
+  const sel = $(id);
+  while (sel.options.length > 1) sel.remove(1);
+  sel.value = "";
+}
+
+async function loadTask(key) { // Switch to a task: load its rows, rebuild filters, show its first unlabelled item
+  task = key;
+  location.hash = key; // A reload stays on this task
+  current = null;
+  const data = await (await fetch(`/api/rows?task=${key}`)).json();
+  if (task !== key) return; // Another tab was clicked meanwhile
+  allRows = data.rows;
+  for (const el of document.querySelectorAll(".sugg-name")) el.textContent = suggestionName();
+  for (const id of ["f-unlabelled", "f-disagree"]) $(id).checked = false;
+  for (const id of ["f-condition", "f-m", "f-fact", "f-ai"]) resetSelect(id);
+  fillSelect("f-condition", distinct("condition", true));
+  fillSelect("f-m", distinct("m", true));
+  fillSelect("f-fact", distinct("fact", false));
+  fillSelect("f-ai", labels);
+  view = allRows.map(r => r.item); // The full list, in item order
+  const first = allRows.findIndex(r => r.hand_label === "");
+  pos = first >= 0 ? first : 0; // Start on the first unlabelled item
+  show();
+}
+
+async function start() { // Build the controls, then open a task
+  const data = await (await fetch("/api/tasks")).json();
+  tasks = data.tasks; labels = data.labels;
+  labels.forEach((l, i) => {
+    const b = document.createElement("button");
+    b.className = l; b.dataset.label = l;
+    b.innerHTML = `${l}<small>key ${i + 1}</small>`;
+    b.onclick = () => save(l, true);
+    $("buttons").appendChild(b);
+  });
+  for (const d of data.definitions.labels) {
+    $("defs").insertAdjacentHTML("beforeend",
+      `<tr><td><span class="pill ${esc(d.label)}">${esc(d.label)}</span></td><td>${esc(d.when)}</td><td class="meta">${esc(d.example)}</td></tr>`);
+  }
+  for (const r of data.definitions.rules) $("rules").insertAdjacentHTML("beforeend", `<li>${esc(r)}</li>`);
+  for (const id of ["f-unlabelled", "f-disagree", "f-condition", "f-m", "f-fact", "f-ai"]) {
+    $(id).onchange = () => applyFilters(current ? current.item : null);
+  }
+  $("prev").onclick = () => move(-1);
+  $("next").onclick = () => move(1);
+  $("same").onclick = () => current && save(current.suggestion, true);
+  $("clear").onclick = () => save("", false);
+  $("goto").onchange = () => { // Jump to an item number, clearing filters that hide it
+    const item = String($("goto").value);
+    if (!rowOf(item)) { $("status").textContent = `no item ${item}`; return; }
+    if (!view.includes(item)) {
+      for (const id of ["f-unlabelled", "f-disagree"]) $(id).checked = false;
+      for (const id of ["f-condition", "f-m", "f-fact", "f-ai"]) $(id).value = "";
+      applyFilters(item);
+    } else { pos = view.indexOf(item); show(); }
+    $("goto").blur();
+  };
+  const fromHash = location.hash.slice(1); // A reload keeps the task in the URL, e.g. #check
+  loadTask(tasks.some(t => t.key === fromHash) ? fromHash : data.default);
+}
+
+start();
+</script>
+</body>
+</html>

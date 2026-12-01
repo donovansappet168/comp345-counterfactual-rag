@@ -12,7 +12,7 @@ data/raw/
 results/hidden/
 results/*/hidden/
 
-# The midterm report is submitted on its own, and its build script reads from Donovan's notes
+# The report build reads from Donovan's notes; the finished report and slides are copied to docs/
 report/
 
 # Local editor and assistant settings

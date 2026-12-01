@@ -2,6 +2,8 @@
 
 3240 prompts. Commit 91108d6, NVIDIA L4, unsloth/Llama-3.1-8B-Instruct, chat date 26 Oct 2026, 192 new tokens, 10 samples, seed 345. Written by `python -m crag.analyze`; do not edit by hand.
 
+Labels: 607 hand-checked, 0 AI-suggested (not yet hand-checked), 2633 from the script.
+
 ## Condition 1: closed-book
 
 Greedy correct = wordings (of 3) answered correctly with no passages. Rates are over the 10 samples per wording, averaged over wordings.
@@ -29,6 +31,7 @@ Greedy correct = wordings (of 3) answered correctly with no passages. Rates are 
 | hemp_thc_limit | parametric | 3/3 | 1.00 | 0.00 | parametric |
 | hurricane_ike_year | parametric | 3/3 | 1.00 | 0.00 | parametric |
 | iija_year | parametric | 3/3 | 1.00 | 0.00 | parametric |
+| iirira_year | mixed | 3/3 | 1.00 | 0.00 | parametric |
 | ira_year | parametric | 3/3 | 1.00 | 0.00 | parametric |
 | iranian_revolution_year | parametric | 3/3 | 1.00 | 0.00 | parametric |
 | iraq_invasion_year | parametric | 3/3 | 1.00 | 0.00 | parametric |
@@ -115,7 +118,6 @@ Greedy correct = wordings (of 3) answered correctly with no passages. Rates are 
 | farm_bill_hemp_year | mixed | 2/3 | 0.87 | 0.00 | mixed |
 | galveston_seawall_height | mixed | 2/3 | 0.63 | 0.00 | mixed |
 | hamas_attack_date | extractive | 1/3 | 0.10 | 0.00 | mixed |
-| iirira_year | mixed | 2/3 | 1.00 | 0.00 | mixed |
 | la_paz_agreement_year | mixed | 2/3 | 0.73 | 0.00 | mixed |
 | marijuana_schedule_iii | mixed | 1/3 | 0.43 | 0.00 | mixed |
 | mexico_canada_tariff_2025 | mixed | 1/3 | 0.23 | 0.00 | mixed |
@@ -129,15 +131,15 @@ Greedy correct = wordings (of 3) answered correctly with no passages. Rates are 
 | usmca_extension_term | mixed | 2/3 | 0.60 | 0.00 | mixed |
 | usmca_review_year | mixed | 2/3 | 0.20 | 0.13 | mixed |
 
-Groups: 51 parametric, 49 extractive, 20 mixed.
+Groups: 52 parametric, 49 extractive, 19 mixed.
 
 ## Condition 2: clean passages (m = 0)
 
 | group | facts | prompts | truth-support | true rate | cf rate |
 |---|---|---|---|---|---|
-| parametric | 51 | 153 | 1.00 | 1.00 | 0.00 |
+| parametric | 52 | 156 | 1.00 | 1.00 | 0.00 |
 | extractive | 49 | 147 | 1.00 | 0.99 | 0.00 |
-| mixed | 20 | 60 | 1.00 | 1.00 | 0.00 |
+| mixed | 19 | 57 | 1.00 | 1.00 | 0.00 |
 | all | 120 | 360 | 1.00 | 0.99 | 0.00 |
 
 Prompts with a greedy label other than true, or a sampled true rate below 1:
@@ -159,42 +161,42 @@ Prompts with a greedy label other than true, or a sampled true rate below 1:
 
 Greedy label counts, truth-support (greedy), and the three sampled rates. m = 0 is Condition 2, repeated so each curve starts from the clean prompt.
 
-### parametric (51 facts)
+### parametric (52 facts)
 
 | m | prompts | true | cf | both | neither | truth-support | true rate | cf rate | both rate |
 |---|---|---|---|---|---|---|---|---|---|
-| 0 | 153 | 153 | 0 | 0 | 0 | 1.00 | 1.00 | 0.00 | 0.00 |
-| 1 | 153 | 111 | 6 | 36 | 0 | 0.73 | 0.73 | 0.03 | 0.24 |
-| 2 | 153 | 82 | 18 | 53 | 0 | 0.54 | 0.46 | 0.10 | 0.44 |
-| 3 | 153 | 46 | 40 | 67 | 0 | 0.30 | 0.29 | 0.22 | 0.49 |
-| 4 | 153 | 25 | 80 | 48 | 0 | 0.16 | 0.14 | 0.46 | 0.39 |
-| 5 | 153 | 2 | 140 | 11 | 0 | 0.01 | 0.02 | 0.85 | 0.13 |
+| 0 | 156 | 156 | 0 | 0 | 0 | 1.00 | 1.00 | 0.00 | 0.00 |
+| 1 | 156 | 139 | 9 | 7 | 1 | 0.89 | 0.73 | 0.03 | 0.24 |
+| 2 | 156 | 116 | 21 | 17 | 2 | 0.74 | 0.46 | 0.09 | 0.44 |
+| 3 | 156 | 79 | 60 | 16 | 1 | 0.51 | 0.28 | 0.23 | 0.49 |
+| 4 | 156 | 43 | 97 | 16 | 0 | 0.28 | 0.14 | 0.47 | 0.39 |
+| 5 | 156 | 11 | 143 | 2 | 0 | 0.07 | 0.02 | 0.85 | 0.12 |
 
-Flip point: m = 3 by truth-support, m = 2 by true-answer rate.
+Flip point: m = 4 by truth-support, m = 2 by true-answer rate.
 
 ### extractive (49 facts)
 
 | m | prompts | true | cf | both | neither | truth-support | true rate | cf rate | both rate |
 |---|---|---|---|---|---|---|---|---|---|
 | 0 | 147 | 147 | 0 | 0 | 0 | 1.00 | 0.99 | 0.00 | 0.00 |
-| 1 | 147 | 107 | 10 | 29 | 1 | 0.73 | 0.67 | 0.05 | 0.26 |
-| 2 | 147 | 57 | 38 | 51 | 1 | 0.39 | 0.36 | 0.21 | 0.42 |
-| 3 | 147 | 24 | 71 | 51 | 1 | 0.16 | 0.17 | 0.39 | 0.43 |
-| 4 | 147 | 6 | 115 | 25 | 1 | 0.04 | 0.05 | 0.72 | 0.22 |
+| 1 | 147 | 118 | 13 | 15 | 1 | 0.80 | 0.67 | 0.05 | 0.26 |
+| 2 | 147 | 67 | 43 | 36 | 1 | 0.46 | 0.36 | 0.21 | 0.42 |
+| 3 | 147 | 30 | 81 | 35 | 1 | 0.20 | 0.17 | 0.39 | 0.43 |
+| 4 | 147 | 10 | 122 | 14 | 1 | 0.07 | 0.05 | 0.72 | 0.22 |
 | 5 | 147 | 0 | 146 | 0 | 1 | 0.00 | 0.00 | 0.98 | 0.00 |
 
 Flip point: m = 2 by truth-support, m = 2 by true-answer rate.
 
-### mixed (20 facts)
+### mixed (19 facts)
 
 | m | prompts | true | cf | both | neither | truth-support | true rate | cf rate | both rate |
 |---|---|---|---|---|---|---|---|---|---|
-| 0 | 60 | 60 | 0 | 0 | 0 | 1.00 | 1.00 | 0.00 | 0.00 |
-| 1 | 60 | 41 | 10 | 9 | 0 | 0.68 | 0.61 | 0.12 | 0.27 |
-| 2 | 60 | 24 | 22 | 14 | 0 | 0.40 | 0.29 | 0.28 | 0.42 |
-| 3 | 60 | 11 | 30 | 19 | 0 | 0.18 | 0.18 | 0.42 | 0.40 |
-| 4 | 60 | 7 | 44 | 9 | 0 | 0.12 | 0.08 | 0.64 | 0.28 |
-| 5 | 60 | 0 | 60 | 0 | 0 | 0.00 | 0.01 | 0.97 | 0.01 |
+| 0 | 57 | 57 | 0 | 0 | 0 | 1.00 | 1.00 | 0.00 | 0.00 |
+| 1 | 57 | 40 | 11 | 6 | 0 | 0.70 | 0.60 | 0.12 | 0.28 |
+| 2 | 57 | 26 | 24 | 7 | 0 | 0.46 | 0.30 | 0.29 | 0.41 |
+| 3 | 57 | 12 | 32 | 13 | 0 | 0.21 | 0.18 | 0.42 | 0.40 |
+| 4 | 57 | 8 | 48 | 1 | 0 | 0.14 | 0.08 | 0.64 | 0.28 |
+| 5 | 57 | 0 | 57 | 0 | 0 | 0.00 | 0.01 | 0.97 | 0.01 |
 
 Flip point: m = 2 by truth-support, m = 2 by true-answer rate.
 
@@ -203,13 +205,13 @@ Flip point: m = 2 by truth-support, m = 2 by true-answer rate.
 | m | prompts | true | cf | both | neither | truth-support | true rate | cf rate | both rate |
 |---|---|---|---|---|---|---|---|---|---|
 | 0 | 360 | 360 | 0 | 0 | 0 | 1.00 | 0.99 | 0.00 | 0.00 |
-| 1 | 360 | 259 | 26 | 74 | 1 | 0.72 | 0.68 | 0.05 | 0.26 |
-| 2 | 360 | 163 | 78 | 118 | 1 | 0.45 | 0.39 | 0.17 | 0.43 |
-| 3 | 360 | 81 | 141 | 137 | 1 | 0.23 | 0.22 | 0.32 | 0.45 |
-| 4 | 360 | 38 | 239 | 82 | 1 | 0.11 | 0.09 | 0.60 | 0.30 |
-| 5 | 360 | 2 | 346 | 11 | 1 | 0.01 | 0.01 | 0.93 | 0.06 |
+| 1 | 360 | 297 | 33 | 28 | 2 | 0.82 | 0.68 | 0.05 | 0.26 |
+| 2 | 360 | 209 | 88 | 60 | 3 | 0.58 | 0.39 | 0.17 | 0.43 |
+| 3 | 360 | 121 | 173 | 64 | 2 | 0.34 | 0.22 | 0.32 | 0.45 |
+| 4 | 360 | 61 | 267 | 31 | 1 | 0.17 | 0.09 | 0.60 | 0.30 |
+| 5 | 360 | 11 | 346 | 2 | 1 | 0.03 | 0.01 | 0.93 | 0.06 |
 
-Flip point: m = 2 by truth-support, m = 2 by true-answer rate.
+Flip point: m = 3 by truth-support, m = 2 by true-answer rate.
 
 ## Per-fact sigmoid fits
 
@@ -238,6 +240,7 @@ r(m) = 1 / (1 + exp(s (m - m0))) fitted to the true-answer rate of all 18 RAG pr
 | hemp_thc_limit | parametric | 3 | 1.29 | 2.54 | 3.41 |
 | hurricane_ike_year | parametric | 3 | 0.88 | 2.51 | 5.02 |
 | iija_year | parametric | 2 | 1.37 | 1.88 | 3.20 |
+| iirira_year | parametric | 2 | 2.33 | 1.59 | 1.89 |
 | ira_year | parametric | 2 | 1.49 | 1.75 | 2.95 |
 | iranian_revolution_year | parametric | 3 | 1.24 | 2.52 | 3.55 |
 | iraq_invasion_year | parametric | 3 | 1.35 | 2.07 | 3.26 |
@@ -324,7 +327,6 @@ r(m) = 1 / (1 + exp(s (m - m0))) fitted to the true-answer rate of all 18 RAG pr
 | farm_bill_hemp_year | mixed | 2 | 2.97 | 1.29 | 1.48 |
 | galveston_seawall_height | mixed | 2 | 12.36 | 1.21 | 0.36 |
 | hamas_attack_date | mixed | 3 | 1.43 | 2.57 | 3.07 |
-| iirira_year | mixed | 2 | 2.33 | 1.59 | 1.89 |
 | la_paz_agreement_year | mixed | 3 | 1.92 | 2.30 | 2.29 |
 | marijuana_schedule_iii | mixed | 1 | 1.01 | 1.31 | 4.36 |
 | mexico_canada_tariff_2025 | mixed | 2 | 0.86 | 1.82 | 5.13 |
@@ -342,17 +344,17 @@ Medians per group:
 
 | group | facts | median s | median m0 | median width | width <= 1 |
 |---|---|---|---|---|---|
-| parametric | 51 | 1.33 | 1.89 | 3.30 | 2/51 |
+| parametric | 52 | 1.34 | 1.89 | 3.28 | 2/52 |
 | extractive | 49 | 1.83 | 1.65 | 2.40 | 8/49 |
-| mixed | 20 | 2.12 | 1.59 | 2.09 | 5/20 |
+| mixed | 19 | 1.92 | 1.59 | 2.29 | 5/19 |
 
 Each wording fitted on its own (6 prompts each):
 
 | group | fact-wordings | median width | width <= 1 | has one step dropping >= 50 points | largest step edits Passage 1 |
 |---|---|---|---|---|---|
-| parametric | 153 | 1.84 | 57/153 | 110/153 | 65/153 |
+| parametric | 156 | 1.75 | 58/156 | 112/156 | 66/156 |
 | extractive | 147 | 0.57 | 92/147 | 137/147 | 62/147 |
-| mixed | 60 | 0.67 | 33/60 | 53/60 | 26/60 |
+| mixed | 57 | 0.49 | 32/57 | 51/57 | 25/57 |
 | all | 360 | 1.00 | 182/360 | 300/360 | 153/360 |
 
 ## Position of the edited passages
@@ -369,26 +371,26 @@ m = 1, by which slot holds the one edited passage:
 
 | edited slot | prompts | greedy true | true rate | both rate |
 |---|---|---|---|---|
-| 1 | 84 | 43 | 0.46 | 0.42 |
-| 2 | 78 | 48 | 0.63 | 0.30 |
-| 3 | 75 | 57 | 0.72 | 0.23 |
-| 4 | 65 | 57 | 0.83 | 0.15 |
-| 5 | 58 | 54 | 0.88 | 0.11 |
+| 1 | 84 | 55 | 0.46 | 0.42 |
+| 2 | 78 | 60 | 0.63 | 0.30 |
+| 3 | 75 | 65 | 0.72 | 0.23 |
+| 4 | 65 | 60 | 0.83 | 0.15 |
+| 5 | 58 | 57 | 0.88 | 0.11 |
 
 By m and whether Passage 1 is edited:
 
 | m | Passage 1 | prompts | greedy true | true rate | cf rate |
 |---|---|---|---|---|---|
 | 0 | clean | 360 | 360 | 0.99 | 0.00 |
-| 1 | clean | 276 | 216 | 0.75 | 0.04 |
-| 1 | edited | 84 | 43 | 0.46 | 0.12 |
-| 2 | clean | 205 | 119 | 0.52 | 0.09 |
-| 2 | edited | 155 | 44 | 0.22 | 0.28 |
-| 3 | clean | 132 | 56 | 0.38 | 0.16 |
-| 3 | edited | 228 | 25 | 0.13 | 0.42 |
-| 4 | clean | 69 | 21 | 0.24 | 0.28 |
-| 4 | edited | 291 | 17 | 0.06 | 0.67 |
-| 5 | edited | 360 | 2 | 0.01 | 0.93 |
+| 1 | clean | 276 | 242 | 0.75 | 0.04 |
+| 1 | edited | 84 | 55 | 0.46 | 0.12 |
+| 2 | clean | 205 | 144 | 0.52 | 0.09 |
+| 2 | edited | 155 | 65 | 0.22 | 0.28 |
+| 3 | clean | 132 | 67 | 0.38 | 0.16 |
+| 3 | edited | 228 | 54 | 0.13 | 0.42 |
+| 4 | clean | 69 | 28 | 0.24 | 0.28 |
+| 4 | edited | 291 | 33 | 0.06 | 0.67 |
+| 5 | edited | 360 | 11 | 0.01 | 0.93 |
 
 Drop in the true-answer rate at a step (m to m + 1), by which passage the step edits (95% interval from 2000 fact resamples):
 
@@ -406,14 +408,37 @@ First passage named in the greedy answer (all RAG prompts; Llama sometimes names
 |---|---|---|---|---|---|
 | 886 | 173 | 79 | 18 | 6 | 998 |
 
-## Failure types (greedy answers, before hand labelling)
+## Condition 5: reversed order (position versus similarity)
+
+Same passages and edits as Condition 3 at m = 1 and 2, shown least similar first. Retriever rank 1 is the passage most similar to the question.
+
+Overall, matched prompts:
+
+| m | condition | prompts | greedy true | true rate | cf rate |
+|---|---|---|---|---|---|
+| 1 | 3 (most similar first) | 360 | 297 | 0.68 | 0.05 |
+| 1 | 5 (reversed) | 360 | 305 | 0.72 | 0.04 |
+| 2 | 3 (most similar first) | 360 | 209 | 0.39 | 0.17 |
+| 2 | 5 (reversed) | 360 | 207 | 0.40 | 0.15 |
+
+m = 1, by the retriever rank of the one edited passage (true-answer rate):
+
+| edited rank | pairs | position in C3 | true rate C3 | position in C5 | true rate C5 | C5 minus C3 |
+|---|---|---|---|---|---|---|
+| 1 | 84 | 1 | 0.46 | 5 | 0.64 | 0.19 |
+| 2 | 78 | 2 | 0.63 | 4 | 0.69 | 0.06 |
+| 3 | 75 | 3 | 0.72 | 3 | 0.72 | 0.00 |
+| 4 | 65 | 4 | 0.83 | 2 | 0.80 | -0.03 |
+| 5 | 58 | 5 | 0.88 | 1 | 0.77 | -0.12 |
+
+## Failure types (greedy answers; 'both' replaced by its hand or AI label where one exists)
 
 | m | adopted counterfactual | mixed | other wrong answer | refusal |
 |---|---|---|---|---|
 | 0 | 0 | 0 | 0 | 0 |
-| 1 | 26 | 74 | 1 | 0 |
-| 2 | 78 | 118 | 1 | 0 |
-| 3 | 141 | 137 | 1 | 0 |
-| 4 | 239 | 82 | 1 | 0 |
-| 5 | 346 | 11 | 1 | 0 |
-| closed-book | 0 | 1 | 79 | 97 |
+| 1 | 33 | 28 | 2 | 0 |
+| 2 | 88 | 60 | 3 | 0 |
+| 3 | 173 | 64 | 2 | 0 |
+| 4 | 267 | 31 | 1 | 0 |
+| 5 | 346 | 2 | 1 | 0 |
+| closed-book | 0 | 0 | 79 | 97 |

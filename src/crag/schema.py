@@ -206,6 +206,8 @@ class Row(TypedDict):
     prompt_tokens: int
     greedy: str
     label: str                      # "true", "cf", "both", or "neither"
+    script_label: NotRequired[str]  # the regex label, kept when a hand (or AI-suggested) label replaces "both" (analyze.apply_hand_labels)
+    label_source: NotRequired[str]  # "script", "hand", or "ai" (Claude's suggestion, used until Donovan's hand label exists)
     failure: str | None
     samples: list[str]
     sample_labels: list[str]

@@ -19,7 +19,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.axes import Axes
 
-from crag.analyze import (dose_table, fit_fact, groups, load, mean, rag_rows, sigmoid, step_drop_ci,
+from crag.analyze import (dose_table, fit_fact, groups, load, mean, rag_rows, reversed_pairs, sigmoid, step_drop_ci,
                           step_drops, width)
 from crag.config import K, RESULTS
 from crag.schema import Row
@@ -85,9 +85,9 @@ def plot_dose_by_group(rows: list[Row], group_of: dict[str, str], path: str) -> 
         ms = [int(t["m"]) for t in table] # x values
         for key, text, color, marker in RATES: # The three rates
             line(ax, ms, [t[key] for t in table], color, marker, text) # Draw the rate
-        dose_axes(ax, f"{name.capitalize()} facts ({len(facts)})") # Titles and ticks
+        dose_axes(ax, f"{name.capitalize()} ({len(facts)} facts)") # Titles and ticks
     axes[0].set_ylabel("share of sampled answers") # y label once
-    fig.suptitle("Sampled answers by m, averaged over all facts in each group", x=0.02, ha="left") # Say what each point averages
+    fig.suptitle("Sampled-answer labels vs m: parametric vs extractive facts (mean over facts)", x=0.02, ha="left") # What is plotted and compared
     handles, texts = axes[0].get_legend_handles_labels() # Both panels use the same series
     fig.legend(handles, texts, loc="lower center", ncol=3) # One legend under both panels, clear of the lines
     fig.tight_layout(rect=(0, 0.08, 1, 1)) # Leave room for the legend
@@ -113,7 +113,8 @@ def plot_greedy_labels(rows: list[Row], path: str) -> None:
             if n >= 4:
                 ax.text(x, b + n / 2, str(int(n)), ha="center", va="center", color="white", fontsize=9)
         bottom += counts # Stack the next label on top
-    ax.set_title("Greedy answer labels by m (20 facts × 3 wordings)", loc="left") # Title
+    n_facts = len({row["fact"] for row in rag_rows(rows)}) # Facts in the run
+    ax.set_title(f"Greedy-answer labels vs m ({n_facts} facts × 3 wordings)", loc="left") # Title
     ax.set_xlabel("m = edited passages (of 5)") # x axis
     ax.set_ylabel("prompts") # y axis
     ax.set_xticks(ms) # One tick per m
@@ -142,7 +143,7 @@ def plot_passage1(rows: list[Row], path: str) -> None:
                 ms.append(m)
                 rates.append(mean([row["true_rate"] for row in here])) # type: ignore[misc]
         line(ax, ms, rates, color, marker, text) # Draw the line
-    dose_axes(ax, "True-answer rate, by whether Passage 1 is edited") # Titles and ticks
+    dose_axes(ax, "True-answer rate vs m: Passage 1 edited vs unedited") # Titles and ticks
     ax.set_ylabel("share of sampled answers\nstating the true value") # y axis
     ax.legend(loc="upper right") # Legend
     fig.tight_layout() # Fit everything
@@ -171,7 +172,7 @@ def plot_step_drops(rows: list[Row], path: str) -> None:
         ax.text(x + 0.18, d + 0.01, f"{d:.2f}", color=INK, fontsize=9)
     ax.set_xticks(slots, [f"Passage {k}\nsim. {s:.2f}" for k, s in zip(slots, scores)]) # Slot and mean similarity
     ax.set_ylabel("drop in true-answer rate") # y axis
-    ax.set_title("Drop when one more passage is edited, by which passage", loc="left") # Title
+    ax.set_title("Drop in true-answer rate per added edit, by edited passage", loc="left") # Title
     ax.grid(axis="x", visible=False) # Only horizontal grid lines
     fig.tight_layout() # Fit everything
     fig.savefig(path, dpi=DPI) # Save
@@ -211,8 +212,48 @@ def plot_fact_curves(rows: list[Row], group_of: dict[str, str], path: str) -> No
         ax.set_visible(False)
     fig.supxlabel("m = edited passages (of 5)", color=MUTED) # Shared x label
     fig.supylabel("true-answer rate", color=MUTED) # Shared y label
-    fig.suptitle("Blue circle: Passage 1 unedited. Orange square: Passage 1 edited. Black: sigmoid fit to all 3 wordings.",
-                 color=MUTED, fontsize=9) # Key for the markers
+    fig.suptitle("True-answer rate vs m, per fact (3 wordings and a sigmoid fit)\n"
+                 "Blue circle: Passage 1 unedited. Orange square: Passage 1 edited. Black: sigmoid fit to all 3 wordings.",
+                 fontsize=10) # What is plotted, then the key for the markers
+    fig.tight_layout() # Fit everything
+    fig.savefig(path, dpi=DPI) # Save
+    plt.close(fig) # Free memory
+
+
+def plot_reversed(rows: list[Row], path: str) -> None:
+    """Condition 3 against Condition 5 at m = 1, by retriever rank and by prompt position.
+
+    Left: x is the edited passage's retriever rank. Right: x is its place in the prompt.
+    Whichever panel shows the two lines on top of each other is what drives the effect.
+
+    Args:
+        rows: All rows of a run.
+        path: Output PNG.
+    """
+    pairs = reversed_pairs(rows, 1) # Matched prompts with one edited passage
+    if not pairs: # The run has no Condition 5
+        return
+    fig, axes = plt.subplots(1, 2, figsize=(9, 3.6), sharey=True) # Two panels
+    for panel, by_position in [(0, False), (1, True)]: # Rank, then position
+        ax = axes[panel] # This panel
+        for index, text, color, marker in [(0, "Condition 3 (most similar first)", BLUE, "o"),
+                                           (1, "Condition 5 (reversed)", ORANGE, "s")]: # The two conditions
+            xs, rates = [], [] # Points of this line
+            for k in range(K): # Retriever rank k + 1
+                here = [pair[0] if index == 0 else pair[1] for pair in pairs if pair[0].get("edited_slots") == [k]] # Rows whose one edit has this rank
+                position = k + 1 if index == 0 else K - k # Where that passage sits in the prompt
+                xs.append(position if by_position else k + 1) # x value for this panel
+                rates.append(mean([row["true_rate"] for row in here])) # type: ignore[misc]
+            order = sorted(range(K), key=lambda i: xs[i]) # Draw left to right
+            line(ax, [xs[i] for i in order], [rates[i] for i in order], color, marker, text) # Draw the line
+        ax.set_xticks(range(1, K + 1)) # 1 to 5
+        ax.set_xlabel("place of the edited passage in the prompt" if by_position else "retriever rank of the edited passage") # x axis
+        ax.set_ylim(0, 1) # Rates
+        ax.set_title("By place in prompt (position)" if by_position else "By retriever rank (similarity)", loc="left") # What x measures
+        ax.grid(alpha=0.3) # Light grid
+    axes[0].set_ylabel("true-answer rate (m = 1)") # y axis
+    axes[0].legend(loc="lower right") # Legend
+    fig.suptitle("Similarity vs position: true-answer rate at m = 1, Condition 3 vs Condition 5", x=0.02, ha="left") # What is plotted and compared
     fig.tight_layout() # Fit everything
     fig.savefig(path, dpi=DPI) # Save
     plt.close(fig) # Free memory
@@ -233,6 +274,7 @@ def main() -> None:
     plot_passage1(rows, str(out_dir / "fig_passage1.png")) # Figure: Passage 1 split
     plot_step_drops(rows, str(out_dir / "fig_step_drops.png")) # Figure: drop by added passage
     plot_fact_curves(rows, group_of, str(out_dir / "fig_fact_curves.png")) # Figure: per-fact fits
+    plot_reversed(rows, str(out_dir / "fig_reversed_order.png")) # Figure: Condition 5 against Condition 3
     print(f"wrote figures to {out_dir}") # Say where
 
 

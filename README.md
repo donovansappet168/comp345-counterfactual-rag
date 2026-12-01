@@ -2,16 +2,36 @@
 
 COMP 345 term project by Donovan Sappet and Zane Braunstein.
 
-We measure how much counterfactual (wrong) retrieved context it takes to flip Llama 3.1 8B Instruct off a fact, and we test whether linear probes on its hidden states can predict the flip. This repository holds the full pipeline: collecting the corpus, building the facts, running Llama, scoring its answers, and training the probes. We built the pipeline to follow our approved project proposal, and every change we made to the proposal's design is listed under "Design decisions" below. The midterm report is submitted on Canvas.
+We measure how much counterfactual (wrong) retrieved context it takes to flip Llama 3.1 8B Instruct off a fact, and we test whether linear probes on its hidden states can predict the flip. This repository holds the full pipeline: collecting the corpus, building the facts, running Llama, scoring its answers, and training the probes. We built the pipeline to follow our approved project proposal, and every change we made to the proposal's design is listed under "Design decisions" below. The final report and slides are in `docs/` (`final_report.pdf`, `final_report.docx`, `final_slides.pptx`); the midterm report is submitted on Canvas.
+
+## Results
+
+The core numbers of the full experiment print with one command, from the repo root:
+
+```bash
+python results.py
+```
+
+It needs only `requirements.txt` (no GPU, no model download) and takes under a minute. It reads the full run in `results/colab-l4-full/` and prints the fact groups, the dose curves and flip points, the sigmoid fits, the effect of each passage, the reversed-order comparison (similarity vs. position), the probe results, and the failure types. Every label is the scoring script's, or our hand label for a "both" answer; no AI-suggested label is used.
+
+To watch Llama answer one fact live, at m = 0 and m = 3, and see the scoring script label each answer:
+
+```bash
+python demo.py               # loads Llama (about 16 GB of memory; 1 to 2 minutes per answer on a CPU, seconds on a GPU)
+python demo.py --saved       # no model: shows the answers saved from the GPU run
+```
+
+`python demo.py --help` lists the options (another fact, wording, or values of m).
 
 ## Where to start
 
-The saved outputs show the whole project without any setup or GPU. These four files are a good place to start:
+The saved outputs show the whole project without any setup or GPU. These files are a good place to start:
 
-1. `examples/nafta_start.md` follows one fact (the year NAFTA went into effect) through every step: the question, the 5 passages, the edits, and Llama's answers at each m.
-2. `notebooks/demo.ipynb` is the notebook from our midterm demo session on Wednesday, October 28. It covers the corpus, retrieval, the facts, one fact end to end, which facts Llama knows closed-book, and NAFTA at m = 0 to 5. The notebook shows saved outputs, so it opens without a GPU.
-3. `results/colab-l4-run1/analysis/summary.md` holds the tables behind every number in the midterm report.
-4. `src/crag/` holds the pipeline code, with one short module for each step (see "How the code fits together").
+1. `docs/final_report.pdf` is the final report, and `docs/final_slides.pptx` the slides we present.
+2. `examples/nafta_start.md` follows one fact (the year NAFTA went into effect) through every step: the question, the 5 passages, the edits, and Llama's answers at each m.
+3. `notebooks/demo.ipynb` is the notebook from our midterm demo session on Wednesday, October 28. It covers the corpus, retrieval, the facts, one fact end to end, which facts Llama knows closed-book, and NAFTA at m = 0 to 5. The notebook shows saved outputs, so it opens without a GPU.
+4. `results/colab-l4-full/analysis/summary.md` holds the full tables for the final run, and `results/colab-l4-run1/analysis/summary.md` those of the midterm run.
+5. `src/crag/` holds the pipeline code, with one short module for each step (see "How the code fits together").
 
 ## Design
 
@@ -24,7 +44,7 @@ Each fact is a short answer (a year, name, or number) stated in 5 passages that 
 * Condition 3 (dose, m = 1 to 5) edits m of the 5 passages.
 * Condition 5 (reversed order, m = 1 and 2) makes the same edits as Condition 3 but shows the passages least similar first. In Condition 3, Passage 1 is always the passage most similar to the question, so a passage's position and its similarity cannot be told apart. Reversing the order separates the two. (The proposal's Condition 4, corpus-level edits, is not run.)
 
-For each prompt we save one greedy answer (which sets the label), 10 sampled answers (which give the true-answer rate), and the last prompt token's hidden state at all 32 layers (which the probes use). A regex script labels each answer as true, cf (counterfactual), "both", or "neither", and no LLM judge is used. The midterm reports "both" as its own label. For the final report, we will read the "both" and "neither" answers and label them by hand.
+For each prompt we save one greedy answer (which sets the label), 10 sampled answers (which give the true-answer rate), and the last prompt token's hidden state at all 32 layers (which the probes use). A regex script labels each answer as true, cf (counterfactual), "both", or "neither", and no LLM judge is used. We read every greedy answer labelled "both" and labelled it by hand (true, cf, mixed, or other); a mixed answer counts as not true. "Neither" answers and the sampled answers keep the script's label.
 
 ## Setup
 
@@ -72,6 +92,8 @@ Run everything from the repo root with `PYTHONPATH=src` set, for instance `PYTHO
 
 | File | What it does | Change it when |
 |---|---|---|
+| `results.py` | Prints the core numerical results of the full run (see "Results" above) | A new run or a new headline number |
+| `demo.py` | Runs Llama live on one fact at a few values of m, labels each answer, and shows the GPU run's saved answer next to it | You want a different default fact for the demo |
 | `src/crag/config.py` | Every setting: paths, model names, k, number of samples, seed | You want a different model, k, passage length, ... |
 | `src/crag/schema.py` | Typed record shapes: `Document`, `Passage`, `Fact`, `Answer`, `Row` | A record gains a new field |
 | `src/crag/scrape.py` | Downloads `/research/` pages from the sitemap and records their PDF links | The site layout changes |
@@ -140,9 +162,12 @@ We made each of these decisions after reading the code or the results, and each 
 | Answers may be up to 192 new tokens (was 64) | In a test of 50 answers with a 512-token cap, a 64-token cap gave 3 wrong labels (the second value came later, so "both" was scored "cf"). From 128 tokens on, every label matched the uncut answer, and by 192 tokens, 96% of answers had ended on their own. One sample ran to 512 tokens of nonsense, so a cap is still needed | `MAX_NEW_TOKENS`, `config.py` |
 | A fact's 5 passages must state the fact in 5 non-identical sentences and may come from the same document (was 5 different documents) | This matches the proposal's "at least 5 separate passages". Fewer Baker documents cover recent events, which the extractive group needs, so the old rule left too few extractive facts. A web page often copies sentences from its own PDF, so a copy still counts once: two sentences are copies if 90% of the shorter one's words appear in the other, in order. This rule found the PDF copy for 150 of 178 sampled page sentences, and the rest were page-only text | `near_copy`, `passages.py`; `COPY_SIMILARITY`, `config.py` |
 | Add Condition 5: Condition 3's edits at m = 1 and 2 with the passages in reversed order (least similar first) | In the midterm run, an edit to Passage 1 lowered the true-answer rate about four times as much as an edit to Passage 5, but Passage 1 is also always the most similar passage, so position and similarity were confounded. Reversing the order puts the most similar passage last. Limiting it to m = 1 and 2 keeps the cost to 600 prompts (about 3 hours on a Colab L4) | `REVERSED_DOSES`, `config.py`; `rag(reverse=True)`, `run_baseline.py` |
+| Only the greedy "both" answers are labelled by hand (the proposal said "both" and "neither"); "neither" answers and all sampled answers keep the script's label | The 607 greedy "both" answers are the ones whose label is unclear; Condition 3 has only 9 greedy "neither" answers. Hand-labelling 32,400 sampled answers was not practical, so the true-answer rate counts a sampled "both" as not true | `apply_hand_labels`, `analyze.py`; `results/colab-l4-full/labeling/` |
+| The probes' L2 penalty and number of Adam steps are chosen inside each training set: one fold of training facts is held out, and the penalty (0.01, 0.1, 1, or 10) and step count (up to 500) with the highest AUC on it are used to train on the whole training set. The m-only baseline keeps 0.01 and 500 steps | With a fixed 0.01 penalty and 500 steps, the held-out loss was lowest after a few steps and the probes overfit (best within-m AUC 0.68; tuned, 0.74). The baseline has 2 weights and cannot overfit. Choosing the settings on training facts only keeps the test facts unseen. AUC rather than loss picks the settings, because loss keeps improving as a stronger penalty pulls every prediction toward the base rate | `PROBE_WEIGHT_DECAYS`, `config.py`; `choose_settings`, `probes.py` |
 | A fact's passages may be up to 250 words (was 200), as long as the sentence stating the fact starts within the first 200 words | The corpus has few events from 2024 to 2026 stated in 5 non-identical passages of 200 words or less, so the old limit left too few extractive facts. The limit exists because the retriever (MiniLM) reads only about the first 200 words of a passage when it ranks the 5 passages; Llama reads every word either way. Keeping the fact sentence inside those 200 words means the ranking still sees the fact | `MAX_FACT_PASSAGE_WORDS` and `RETRIEVER_WORDS`, `config.py`; the warnings in `facts.fill` |
 | Facts fall into three groups, not two: parametric (correct closed-book on all 3 wordings), extractive (correct on none), and mixed (correct on 1 or 2). The selection is 50 parametric, 50 extractive, and 20 mixed, so 120 facts (was about 100 in two groups of 50) | In the closed-book screen some facts were answered correctly on one wording and wrongly on another. Counting them as extractive would mix facts Llama partly knows with facts it cannot know, so they are kept and reported as their own group, never pooled with extractive. The final groups come from the GPU Condition 1 run | `data/fact_selection.md` |
 | At most 8 of the facts ask who holds a named Baker Institute fellowship or chair | The corpus has many of these name facts, and Llama knows none of them, so without a cap the extractive group would be mostly names of Baker staff. Each one kept has a single holder across the whole corpus | `data/fact_selection.md` |
+| The 607 greedy answers the script labelled "both" were pre-labelled by Claude (another account, one file of 100 answers at a time, following `results/colab-l4-full/labeling/INSTRUCTIONS.md`), then checked and corrected by hand by Donovan, one by one | The proposal labels "both" answers by hand and uses no LLM judge. Claude's label is only a suggestion, so a person reads every answer; the files keep both columns (`ai_label`, `hand_label`), so the report can state how often the hand label changed the suggestion. Until every row has a hand label, the analysis uses the hand label where it exists and Claude's suggestion otherwise, and the summary header says how many of each it used | `apply_hand_labels`, `analyze.py`; `tools/label_app.py` (the labelling tool) |
 
 ## Type checking
 

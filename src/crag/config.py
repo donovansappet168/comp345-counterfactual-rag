@@ -13,6 +13,7 @@ FACTS = ROOT / "data" / "facts.json"                            # hand-checked f
 SELECTION = ROOT / "data" / "fact_selection.json"               # the group each fact was picked for (50/50/20 plan)
 FACT_CANDIDATES = ROOT / "data" / "fact_candidates.csv"         # ranked list from mine_facts.py
 RESULTS = ROOT / "results"
+FINAL_RUN = "colab-l4-full"                                     # the full experiment's run folder; results.py prints it
 
 # Models
 RETRIEVER = "sentence-transformers/all-MiniLM-L6-v2"
@@ -54,9 +55,11 @@ HANDCHECK_SAMPLE = 50   # script labels to check by hand (proposal: a random 50)
 
 # Probes (probes.py)
 PROBE_FOLDS = 5         # facts are split into this many folds; each fold is the test set once (an 80/20 split by fact, 5 times)
-PROBE_STEPS = 500       # full-batch Adam steps per probe
+PROBE_STEPS = 500       # most full-batch Adam steps per probe; the step count actually used is chosen per fold (below)
 PROBE_LR = 1e-2         # Adam learning rate (1e-3 left even the 1-input m-only baseline untrained after 300 steps)
-PROBE_WEIGHT_DECAY = 1e-2  # L2 penalty; 4096 inputs and ~290 training examples overfit without one
+PROBE_WEIGHT_DECAYS = [1e-2, 1e-1, 1.0, 10.0]  # L2 penalties tried. Inside each training fold, one fold of training facts is
+                        # held out; the penalty and step count with the highest AUC on it are then used to train on all
+                        # training folds, choosing by held-out AUC (added 2026-11-30: at a fixed 500 steps and 0.01, held-out loss bottomed at step 17)
 
 # Fact mining (mine_facts.py)
 MINE_MIN_PASSAGES = 5   # keep candidates stated in at least this many non-identical passages
