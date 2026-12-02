@@ -50,6 +50,8 @@ COPY_SIMILARITY = 0.9   # two sentences are copies if this share of the shorter 
 # Analysis (analyze.py, figures.py)
 FLIP_THRESHOLD = 0.5    # flip point = smallest m where a rate drops below this
 MAX_SLOPE = 20.0        # cap on the sigmoid slope s; a fact that drops in one step has no finite best s
+EXAMPLE_QUESTIONS = [("nafta_start", 1, "NAFTA start"), ("nafta_start", 0, "NAFTA start"), ("crimea_annexation", 0, "Crimea annexation")] # (fact, 0-based wording, legend name) for
+                        # fig_example_curves: a one-step flip (width 0.27), a two-step flip (1.84), and a slow one (2.63)
 BOOTSTRAP_ROUNDS = 2000 # fact resamples for the 95% intervals on the slot effects
 HANDCHECK_SAMPLE = 50   # script labels to check by hand (proposal: a random 50)
 
@@ -60,6 +62,15 @@ PROBE_LR = 1e-2         # Adam learning rate (1e-3 left even the 1-input m-only 
 PROBE_WEIGHT_DECAYS = [1e-2, 1e-1, 1.0, 10.0]  # L2 penalties tried. Inside each training fold, one fold of training facts is
                         # held out; the penalty and step count with the highest AUC on it are then used to train on all
                         # training folds, choosing by held-out AUC (added 2026-11-30: at a fixed 500 steps and 0.01, held-out loss bottomed at step 17)
+
+# Probe demo (train_probe.py and demo.py)
+PROBE_LAYER = 28        # the layer with the highest within-m AUC (0.74) in the full run, counted from 1
+PROBE_EPOCHS = 28       # default epochs (full-batch Adam steps): layer 28's median chosen step count in probe_layers.csv
+PROBE_DECAY = 1.0       # default L2 penalty: the one layer 28's folds chose most often
+PROBE_DATA = RESULTS / FINAL_RUN / "probe_data"                 # committed training data and trained probe for one layer
+DEMO_FACT = "mexico_president_2024"  # demo.py's default fact; train_probe.py holds out this fact's fold so the probe never sees it.
+                        # Picked from the held-out facts as a clear case (p = 0.79 at m = 0, 0.45 at m = 3); the probe
+                        # is wrong on others, e.g. nafta_start in the same fold (p about 0.3 at every m)
 
 # Fact mining (mine_facts.py)
 MINE_MIN_PASSAGES = 5   # keep candidates stated in at least this many non-identical passages

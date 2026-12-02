@@ -14,14 +14,35 @@ python results.py
 
 It needs only `requirements.txt` (no GPU, no model download) and takes under a minute. It reads the full run in `results/colab-l4-full/` and prints the fact groups, the dose curves and flip points, the sigmoid fits, the effect of each passage, the reversed-order comparison (similarity vs. position), the probe results, and the failure types. Every label is the scoring script's, or our hand label for a "both" answer; no AI-suggested label is used.
 
-To watch Llama answer one fact live, at m = 0 and m = 3, and see the scoring script label each answer:
+## Run the model
+
+Llama 3.1 8B Instruct and the MiniLM retriever are used as they are, so the only model this project trains is the probe: a logistic regression (4096 inputs, 1 output, BCE loss, Adam) that reads Llama's hidden state at layer 28 for the last prompt token and predicts whether Llama's answer stays true. Install first (see "Setup" for the virtual environment):
 
 ```bash
-python demo.py               # loads Llama (about 16 GB of memory; 1 to 2 minutes per answer on a CPU, seconds on a GPU)
-python demo.py --saved       # no model: shows the answers saved from the GPU run
+python -m pip install -r requirements.txt
 ```
 
-`python demo.py --help` lists the options (another fact, wording, or values of m).
+No other packages are needed. All three commands below run from the repo root and need no `PYTHONPATH`.
+
+**Train the probe.** No GPU and no Llama download; a few seconds on a laptop CPU.
+
+```bash
+python train_probe.py --epochs 2    # a quick 2-epoch run
+python train_probe.py               # 28 epochs, L2 penalty 1.0: the settings our tuning chose for layer 28
+```
+
+The training data is `results/colab-l4-full/probe_data/layer28.npz` (in git, 14 MB): the layer-28 hidden state of all 2,160 RAG prompts of the full run, with each answer's label, m, fact, and fold. The split is by fact: the probe trains on 96 facts and is tested on the other 24, which it never sees. One epoch is one full-batch Adam step over all 1,728 training prompts. The script prints the training loss and test AUC after each epoch, then the test accuracy, AUC, and within-m AUC next to an m-only baseline, and saves the probe to `results/colab-l4-full/probe_data/probe_layer28.npz` (a trained copy is already in git). `--epochs` and `--weight-decay` change the settings. With the defaults, the test fold gives AUC 0.67 and within-m AUC 0.74, against AUC 0.89 for m alone. These are one fold's numbers; the report's numbers come from `python -m crag.probes colab-l4-full`, which tunes the settings inside each training set and tests all 5 folds (this needs the 1 GB hidden-state folder, which is not in git).
+
+**Run inference.** Llama answers one fact at m = 0 and m = 3 (0 and 3 of the 5 passages edited to the wrong value). For each prompt the demo prints the edited passages, Llama's greedy answer, the scoring script's label, and the probe's p (its predicted probability that the answer is labelled true), then the answer, label, and p saved from the GPU run for comparison.
+
+```bash
+python demo.py               # live: loads Llama (about 16 GB of memory; 1 to 2 minutes per answer on a CPU, seconds on a GPU)
+python demo.py --saved       # no model: the GPU run's saved answers, with p from its saved hidden states (about a minute)
+```
+
+The live run downloads Llama from Hugging Face on first use (about 16 GB, from `unsloth/Llama-3.1-8B-Instruct`, which has Meta's weights and needs no access request or token) and the retriever (about 90 MB). On a CPU, the model loads in bfloat16 and needs about 16 GB of free memory. A CPU answer can be worded a little differently from the GPU run's, because bfloat16 rounds differently on the two.
+
+The default fact asks who became Mexico's president in October 2024 (true: Claudia Sheinbaum; edited: Xóchitl Gálvez). It is one of the probe's 24 test facts. We picked it from those test facts because the probe gets both prompts right: p = 0.79 at m = 0, where Llama answers Sheinbaum, and p = 0.45 at m = 3, where Llama answers Gálvez. On many other facts the probe is wrong: `python demo.py --fact nafta_start` shows a test fact where p stays near 0.3 at every m, so the probe calls even the true m = 0 answer wrong. `python demo.py --help` lists the other options (fact, wording, values of m, `--show-prompt`).
 
 ## Where to start
 
@@ -93,7 +114,8 @@ Run everything from the repo root with `PYTHONPATH=src` set, for instance `PYTHO
 | File | What it does | Change it when |
 |---|---|---|
 | `results.py` | Prints the core numerical results of the full run (see "Results" above) | A new run or a new headline number |
-| `demo.py` | Runs Llama live on one fact at a few values of m, labels each answer, and shows the GPU run's saved answer next to it | You want a different default fact for the demo |
+| `demo.py` | Runs Llama live on one fact at a few values of m, labels each answer, runs the trained probe on Llama's hidden state, and shows the GPU run's saved answer next to it | You want a different default fact for the demo (`DEMO_FACT` in `config.py`) |
+| `train_probe.py` | Trains one layer-28 probe from `results/colab-l4-full/probe_data/layer28.npz` on 4 folds of facts, tests it on the fifth, and saves it for `demo.py`; `--export` rebuilds the data file from the hidden-state folder | Probe demo settings (`PROBE_LAYER`, `PROBE_EPOCHS`, `PROBE_DECAY` in `config.py`) |
 | `src/crag/config.py` | Every setting: paths, model names, k, number of samples, seed | You want a different model, k, passage length, ... |
 | `src/crag/schema.py` | Typed record shapes: `Document`, `Passage`, `Fact`, `Answer`, `Row` | A record gains a new field |
 | `src/crag/scrape.py` | Downloads `/research/` pages from the sitemap and records their PDF links | The site layout changes |

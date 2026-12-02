@@ -10,7 +10,7 @@ m = 0 control (parametric vs extractive, 303 clean prompts, chance about 0.51): 
 
 Diagnostic, random prompt split (facts shared between training and test, so NOT a result): best AUC 0.84 at layer 31.
 
-How far the layer-16 vector moves (mean distance; mean vector length 9.8): editing all 5 passages 0.7, another wording of the same question 3.0, another fact 4.6.
+How far the layer-17 vector moves (mean distance; mean vector length 9.8): editing all 5 passages 0.7, another wording of the same question 3.0, another fact 4.6.
 
 | layer | accuracy | AUC | within-m AUC | control accuracy | leaky AUC (diagnostic) | median steps | weight decay |
 |---|---|---|---|---|---|---|---|

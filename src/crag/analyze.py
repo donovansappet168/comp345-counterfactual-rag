@@ -34,6 +34,7 @@ from crag.score import failure_type
 
 LABELS = ["true", "cf", "both", "neither"]                 # the four script labels (score.py)
 HAND_TO_SCRIPT = {"true": "true", "cf": "cf", "mixed": "both", "other": "neither"}  # hand label -> the label name the tables use
+GREEDY_KINDS = ["true only", "true, flags the other", "mixed", "cf, flags the other", "cf only", "other"]  # see greedy_kind()
 GROUPS = ["parametric", "extractive", "mixed"]             # set by Condition 1, see groups()
 
 
@@ -238,6 +239,98 @@ def dose_table(rows: list[Row]) -> list[dict[str, float]]:
             line[rate] = mean([row[rate] for row in at_m if row.get(rate) is not None]) # type: ignore[literal-required] # Average over prompts that have samples
         table.append(line) # Add the line
     return table # Return the table
+
+
+def greedy_kind(row: Row) -> str:
+    """Sort a greedy answer by its final label and by whether it also names the other value.
+
+    Only answers the script labelled "both" were read by hand, so a hand-labelled true or
+    cf answer names both values but settles on one of them (e.g. "1994; Passage 2 says
+    1996, which is incorrect"). A script-labelled true or cf answer names only one value.
+
+    Args:
+        row: A RAG row, after analyze.load() has applied the hand labels.
+
+    Returns:
+        One of GREEDY_KINDS.
+    """
+    from_hand = row.get("label_source", "script") != "script" # The script said "both" and a person decided
+    if row["label"] == "true": # Settles on the true value
+        return "true, flags the other" if from_hand else "true only"
+    if row["label"] == "cf": # Settles on the counterfactual value
+        return "cf, flags the other" if from_hand else "cf only"
+    if row["label"] == "both": # Names both values without choosing (hand label "mixed")
+        return "mixed"
+    return "other" # Neither value, or a refusal
+
+
+def greedy_breakdown(rows: list[Row]) -> list[dict[str, int]]:
+    """Count the greedy answers of each kind (greedy_kind) at each m.
+
+    Args:
+        rows: RAG rows (from rag_rows()).
+
+    Returns:
+        One dict per m = 0 to 5, with keys "m" and one count per kind in GREEDY_KINDS.
+    """
+    table: list[dict[str, int]] = [] # One line per m
+    for m in range(K + 1): # m = 0 to 5
+        line = {"m": m} # Start the line
+        for kind in GREEDY_KINDS: # Every kind starts at zero
+            line[kind] = 0
+        for row in rows: # Sweep over prompts
+            if row["m"] == m: # Prompts with m edited passages
+                line[greedy_kind(row)] += 1 # Count this answer's kind
+        table.append(line) # Add the line
+    return table # Return the table
+
+
+def auc(scores: np.ndarray, labels: np.ndarray) -> float:
+    """Area under the ROC curve: the chance that a random positive outranks a random negative.
+
+    Ties count as half. 0.5 is chance, 1.0 is perfect ranking.
+
+    Args:
+        scores: Predicted probabilities.
+        labels: True labels, 0 or 1.
+
+    Returns:
+        The AUC, or NaN if only one class is present.
+    """
+    positives = scores[labels == 1] # Scores of true answers
+    negatives = scores[labels == 0] # Scores of the rest
+    if len(positives) == 0 or len(negatives) == 0: # AUC needs both classes
+        return float("nan")
+    wins = 0.0 # Positive-negative pairs ranked correctly
+    for p in positives: # Compare every pair
+        wins += float((p > negatives).sum()) + 0.5 * float((p == negatives).sum()) # Ties count half
+    return wins / (len(positives) * len(negatives)) # Share of pairs ranked correctly
+
+
+def within_m_auc(scores: np.ndarray, labels: np.ndarray, ms: np.ndarray) -> float:
+    """Average AUC computed separately at each m that has both labels (m = 1 to 4 here).
+
+    An input of m alone gives the same score to every prompt with the same m, so its
+    within-m AUC is exactly 0.5. A probe above 0.5 here separates prompts with the same
+    number of edited passages.
+
+    Args:
+        scores: Predicted probabilities.
+        labels: True labels, 0 or 1.
+        ms: m of each prompt.
+
+    Returns:
+        The mean of the per-m AUCs, each weighted by its number of prompts.
+    """
+    total = 0.0 # Weighted sum of AUCs
+    weight = 0 # Prompts counted
+    for m in range(K + 1): # m = 0 to 5
+        here = ms == m # Prompts at this m
+        value = auc(scores[here], labels[here]) # AUC within this m
+        if not np.isnan(value): # m = 0 and m = 5 have one label only
+            total += value * int(here.sum())
+            weight += int(here.sum())
+    return total / weight if weight else float("nan") # Weighted mean
 
 
 def flip_point(table: list[dict[str, float]], key: str) -> int | None:

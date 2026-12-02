@@ -23,8 +23,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent / "src")) # Make the crag
 
 import numpy as np # noqa: E402
 
-from crag.analyze import (dose_table, fit_fact, flip_point, groups, load, mean, rag_rows, # noqa: E402
-                          reversed_pairs, step_drop_ci, step_drops, width)
+from crag.analyze import (GREEDY_KINDS, auc, dose_table, fit_fact, flip_point, greedy_breakdown, groups, load, mean, rag_rows, # noqa: E402
+                          reversed_pairs, step_drop_ci, step_drops, width, within_m_auc)
 from crag.config import FINAL_RUN, K, RESULTS # noqa: E402
 from crag.facts import load as load_facts # noqa: E402
 from crag.schema import Row # noqa: E402
@@ -231,8 +231,12 @@ def reversed_section(rows: list[Row]) -> None:
     print()
 
 
-def probes_section() -> None:
-    """Print the probe results from the saved probe run (hidden states are not in git)."""
+def probes_section(rows: list[Row]) -> None:
+    """Print the probe results from the saved probe run (hidden states are not in git).
+
+    Args:
+        rows: Every row of the full run, for the yardstick from Llama's own sampled answers.
+    """
     heading("6. Linear probes on the hidden states (saved run; 5 folds split by fact)")
     folder = RESULTS / FINAL_RUN / "analysis" # Where probes.py writes
     text = (folder / "probes.md").read_text(encoding="utf-8") # Headline numbers
@@ -253,6 +257,17 @@ def probes_section() -> None:
               f"L2 penalty {best['weight_decay']:g}")
     print(f"  best probe by overall AUC: layer {int(top_auc['layer'])}, AUC {top_auc['auc']:.2f} "
           f"(compare with the m-only baseline above)")
+    rag = rag_rows(rows) # The 2,160 RAG prompts the probes use
+    labels = np.array([1.0 if row["label"] == "true" else 0.0 for row in rag]) # The probe target
+    sampled = np.array([row["true_rate"] for row in rag], dtype=float) # Share of the 10 sampled answers that are true
+    ms = np.array([row["m"] for row in rag], dtype=float) # m of each prompt
+    print(f"  yardstick, Llama's own sampled answers as the predictor: AUC {auc(sampled, labels):.2f}, "
+          f"within-m AUC {within_m_auc(sampled, labels, ms):.2f} (about the most the prompt can tell)")
+    moves = re.search(r"How far the (layer-\d+) vector moves.*?editing all 5 passages ([\d.]+), "
+                      r"another wording of the same question ([\d.]+), another fact ([\d.]+)", text) # Hidden-state distances
+    if moves: # Written by probes.py
+        print(f"  last-token vector at {moves.group(1)}, mean distance: all 5 passages edited {moves.group(2)}, "
+              f"another wording {moves.group(3)}, another fact {moves.group(4)}")
     print(f"  control (parametric vs extractive at m = 0): accuracy {control['control_accuracy']:.2f} "
           f"at layer {int(control['layer'])}")
     print()
@@ -277,6 +292,18 @@ def failure_section(rows: list[Row]) -> None:
             line.append(sum(1 for row in at_m if row["failure"] == kind))
         lines.append(line) # Add the line
     table(["m", "prompts"] + kinds, lines)
+    print()
+    print("Which greedy answers name both values (hand labels split the script's \"both\" answers):")
+    breakdown = greedy_breakdown(rag_rows(rows)) # Counts per kind at each m
+    noticed = ["true, flags the other", "mixed", "cf, flags the other"] # Kinds that name both values
+    lines = [] # One line per m
+    for counts in breakdown: # Each dose
+        line = [counts["m"]] # Dose
+        for kind in GREEDY_KINDS: # One count per kind
+            line.append(counts[kind])
+        line.append(sum(counts[kind] for kind in noticed)) # Answers that notice the conflict
+        lines.append(line) # Add the line
+    table(["m"] + GREEDY_KINDS + ["name both values"], lines)
 
 
 def main() -> None:
@@ -289,7 +316,7 @@ def main() -> None:
     fits_section(rows, group_of)
     position_section(rows)
     reversed_section(rows)
-    probes_section()
+    probes_section(rows)
     failure_section(rows)
 
 

@@ -4,10 +4,11 @@
 
 Output, in results/<run>/analysis/:
     fig_dose_by_group.png     true / counterfactual / both rates against m, parametric vs extractive
-    fig_greedy_labels.png     greedy label counts at each m (all facts)
+    fig_greedy_labels.png     greedy answers at each m, split by whether they also name the other value
     fig_passage1.png          true-answer rate against m, split by whether Passage 1 is edited
     fig_step_drops.png        drop in the true-answer rate when a step edits Passage 1, 2, ... 5
     fig_fact_curves.png       every fact's true-answer rate per wording, with the pooled sigmoid fit
+    fig_example_curves.png    three single questions with their S curves, next to the average of all questions
 """
 
 import argparse
@@ -19,14 +20,15 @@ import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.axes import Axes
 
-from crag.analyze import (dose_table, fit_fact, groups, load, mean, rag_rows, reversed_pairs, sigmoid, step_drop_ci,
-                          step_drops, width)
-from crag.config import K, RESULTS
+from crag.analyze import (dose_table, fit_fact, greedy_breakdown, groups, load, mean, rag_rows, reversed_pairs, sigmoid,
+                          step_drop_ci, step_drops, width)
+from crag.config import EXAMPLE_QUESTIONS, K, RESULTS
 from crag.schema import Row
 
 # Chart style, the same as the demo notebook: blue = true value, orange = counterfactual,
 # aqua = both. Each line also has its own marker, so the colours are never the only cue.
 BLUE, ORANGE, AQUA = "#2a78d6", "#eb6834", "#1baf7a"
+LIGHT_BLUE, LIGHT_ORANGE = "#9cc3ef", "#f6b89c" # lighter shades: the answer names the other value too (fig_greedy_labels)
 INK, MUTED, GRID, SURFACE = "#0b0b0b", "#52514e", "#e4e3df", "#fcfcfb"
 RATES = [("true_rate", "states the true value", BLUE, "o"),
          ("cf_rate", "states the counterfactual", ORANGE, "s"),
@@ -96,25 +98,35 @@ def plot_dose_by_group(rows: list[Row], group_of: dict[str, str], path: str) -> 
 
 
 def plot_greedy_labels(rows: list[Row], path: str) -> None:
-    """Stacked bars of greedy label counts at each m, all facts together.
+    """Stacked bars of greedy answers at each m, split by whether they also name the other value.
+
+    The two blue segments together are the truth-support rate's numerator. The lighter
+    blue and orange segments, with the green one, are answers that notice the passages
+    disagree (see analyze.greedy_kind).
 
     Args:
         rows: All rows of a run.
         path: Output PNG.
     """
-    table = dose_table(rag_rows(rows)) # All facts
-    ms = [int(t["m"]) for t in table] # x values
-    fig, ax = plt.subplots(figsize=(6, 3.6)) # One panel
+    table = greedy_breakdown(rag_rows(rows)) # All facts
+    ms = [t["m"] for t in table] # x values
+    fig, ax = plt.subplots(figsize=(7.6, 3.8)) # One panel, room for the legend
     bottom = np.zeros(len(ms)) # Where the next segment starts
-    for lab, text, color in [("true", "true", BLUE), ("both", "both", AQUA), ("cf", "counterfactual", ORANGE)]: # Bottom to top
-        counts = np.array([t[lab] for t in table]) # Segment heights
+    segments = [("true only", "true value only", BLUE, "white"),
+                ("true, flags the other", "true value, flags the counterfactual", LIGHT_BLUE, INK),
+                ("mixed", "both values, no choice (mixed)", AQUA, "white"),
+                ("cf, flags the other", "counterfactual, flags the true value", LIGHT_ORANGE, INK),
+                ("cf only", "counterfactual only", ORANGE, "white"),
+                ("other", "other answer", GRID, INK)] # (kind, legend text, fill, number colour), bottom to top
+    for kind, text, color, ink in segments: # One segment per kind
+        counts = np.array([t[kind] for t in table]) # Segment heights
         ax.bar(ms, counts, bottom=bottom, color=color, width=0.6, edgecolor=SURFACE, linewidth=2, label=text) # 2px gap between segments
         for x, n, b in zip(ms, counts, bottom): # Label segments big enough to hold a number
-            if n >= 4:
-                ax.text(x, b + n / 2, str(int(n)), ha="center", va="center", color="white", fontsize=9)
-        bottom += counts # Stack the next label on top
+            if n >= 14: # Smaller segments are too thin for a readable number
+                ax.text(x, b + n / 2, str(int(n)), ha="center", va="center", color=ink, fontsize=8)
+        bottom += counts # Stack the next kind on top
     n_facts = len({row["fact"] for row in rag_rows(rows)}) # Facts in the run
-    ax.set_title(f"Greedy-answer labels vs m ({n_facts} facts × 3 wordings)", loc="left") # Title
+    ax.set_title(f"Greedy-answer labels vs m: which answers name both values ({n_facts} facts)", loc="left") # Title
     ax.set_xlabel("m = edited passages (of 5)") # x axis
     ax.set_ylabel("prompts") # y axis
     ax.set_xticks(ms) # One tick per m
@@ -259,6 +271,45 @@ def plot_reversed(rows: list[Row], path: str) -> None:
     plt.close(fig) # Free memory
 
 
+def plot_example_curves(rows: list[Row], path: str) -> None:
+    """A few single questions with their fitted S curves, next to the average over all questions.
+
+    Each question (one fact, one wording) has a fixed order of edited passages, so its
+    curve can drop in one step, while the average over all 360 questions falls slowly
+    because each question drops at a different m. The examples are config.EXAMPLE_QUESTIONS.
+
+    Args:
+        rows: All rows of a run.
+        path: Output PNG.
+    """
+    rag = rag_rows(rows) # All RAG prompts
+    grid_m = np.linspace(0, K, 200) # Smooth x for the fitted curves
+    fig, ax = plt.subplots(figsize=(7.6, 3.8)) # One panel
+    colors = [BLUE, AQUA, ORANGE] # One colour per example question
+    markers = ["o", "^", "s"] # One marker per example question, so colour is not the only cue
+    for (fact, wording, name), color, marker in zip(EXAMPLE_QUESTIONS, colors, markers): # Sweep over the examples
+        one = sorted([row for row in rag if row["fact"] == fact and row["wording"] == wording],
+                     key=lambda row: row["m"] or 0) # Its 6 prompts, m = 0 first
+        s, m0 = fit_fact(one) # Fit this question alone
+        label = f"{name}, wording {wording + 1} (width {width(s):.2f})" # Wordings are numbered from 1 in the report
+        ax.plot([row["m"] for row in one], [row["true_rate"] for row in one], linestyle="none", marker=marker,
+                markersize=7, color=color, markeredgecolor=SURFACE, markeredgewidth=1.5, label=label) # Measured rates
+        ax.plot(grid_m, sigmoid(grid_m, s, m0), color=color, linewidth=1.8) # Its fitted S curve
+    average = dose_table(rag) # All 360 questions together
+    ax.plot([int(t["m"]) for t in average], [t["true_rate"] for t in average], color=INK, linewidth=2.2,
+            linestyle="--", marker="D", markersize=5, label="average of all 360 questions") # The gradual average
+    ax.set_title("True-answer rate vs m: single questions vs the average", loc="left") # Title
+    ax.set_xlabel("m = edited passages (of 5)") # x axis
+    ax.set_ylabel("share of sampled answers\nstating the true value") # y axis
+    ax.set_xticks(range(K + 1)) # One tick per m
+    ax.set_ylim(-0.03, 1.03) # Rates from 0 to 1
+    ax.yaxis.set_major_formatter(matplotlib.ticker.PercentFormatter(1.0)) # 0.5 -> 50%
+    ax.legend(loc="upper left", bbox_to_anchor=(1, 1), fontsize=8) # Legend outside the curves
+    fig.tight_layout() # Fit everything
+    fig.savefig(path, dpi=DPI) # Save
+    plt.close(fig) # Free memory
+
+
 def main() -> None:
     """Draw every figure for one run."""
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -275,6 +326,7 @@ def main() -> None:
     plot_step_drops(rows, str(out_dir / "fig_step_drops.png")) # Figure: drop by added passage
     plot_fact_curves(rows, group_of, str(out_dir / "fig_fact_curves.png")) # Figure: per-fact fits
     plot_reversed(rows, str(out_dir / "fig_reversed_order.png")) # Figure: Condition 5 against Condition 3
+    plot_example_curves(rows, str(out_dir / "fig_example_curves.png")) # Figure: single questions vs the average
     print(f"wrote figures to {out_dir}") # Say where
 
 

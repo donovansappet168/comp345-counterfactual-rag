@@ -218,3 +218,35 @@ class Row(TypedDict):
     passage_ids: NotRequired[list[str]]
     retrieval_scores: NotRequired[list[float]]
     prompt_order: NotRequired[list[int]]       # Condition 5 only: slot shown as Passage 1, 2, ..., e.g. [4, 3, 2, 1, 0]
+
+
+class SavedProbe(TypedDict):
+    """One trained probe and the scaling it was trained with (train_probe.py writes it, demo.py reads it).
+
+    Example:
+
+        {
+          "layer": 28,                       # counted from 1
+          "weight": array of shape (4096,),
+          "bias": -0.12,
+          "mean": array of shape (4096,),    # training prompts' mean of each feature
+          "std": array of shape (4096,),     # and spread
+          "test_fold": 3,
+          "test_facts": ["nafta_start", ...],
+          "epochs": 28,
+          "weight_decay": 1.0
+        }
+
+    A hidden state h gets p = sigmoid(weight . (h - mean) / std + bias), the probe's
+    probability that the greedy answer is labelled true.
+    """
+
+    layer: int
+    weight: NDArray[np.float32]
+    bias: float
+    mean: NDArray[np.float32]
+    std: NDArray[np.float32]
+    test_fold: int                  # the fold of facts the probe never saw
+    test_facts: list[str]
+    epochs: int
+    weight_decay: float

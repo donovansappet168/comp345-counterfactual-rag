@@ -36,16 +36,17 @@ import argparse
 import csv
 import math
 import random
+from pathlib import Path
 from statistics import median
 
 import matplotlib.pyplot as plt
 import numpy as np
 import torch
 
-from crag.analyze import groups, load, md_table, mean, rag_rows, write_csv
-from crag.config import K, PROBE_FOLDS, PROBE_LR, PROBE_STEPS, PROBE_WEIGHT_DECAYS, RESULTS, SEED
+from crag.analyze import auc, groups, load, md_table, mean, rag_rows, within_m_auc, write_csv
+from crag.config import K, PROBE_DATA, PROBE_FOLDS, PROBE_LR, PROBE_STEPS, PROBE_WEIGHT_DECAYS, RESULTS, SEED
 from crag.figures import AQUA, BLUE, DPI, MUTED, ORANGE, line
-from crag.schema import Row
+from crag.schema import Row, SavedProbe
 
 
 def load_hidden(run: str, rows: list[Row]) -> np.ndarray:
@@ -93,7 +94,8 @@ def fact_folds(facts: list[str]) -> dict[str, int]:
 
 
 def train_probe(x: torch.Tensor, y: torch.Tensor, weight_decay: float, steps: int,
-                x_val: torch.Tensor | None = None, y_val: torch.Tensor | None = None) -> tuple[torch.nn.Linear, list[float]]:
+                x_val: torch.Tensor | None = None, y_val: torch.Tensor | None = None,
+                losses: list[float] | None = None) -> tuple[torch.nn.Linear, list[float]]:
     """Train one logistic-regression probe with BCE loss and Adam.
 
     Args:
@@ -103,6 +105,8 @@ def train_probe(x: torch.Tensor, y: torch.Tensor, weight_decay: float, steps: in
         steps: Number of full-batch Adam steps.
         x_val: Optional held-out inputs, scaled like x, to score after each step.
         y_val: Their targets.
+        losses: Optional list; if given, the training loss of each step is added to it
+            (train_probe.py prints these).
 
     Returns:
         The trained probe (a single linear layer; sigmoid of its output is p), and the
@@ -118,10 +122,27 @@ def train_probe(x: torch.Tensor, y: torch.Tensor, weight_decay: float, steps: in
         loss = loss_fn(probe(x).squeeze(1), y) # Loss on all training examples
         loss.backward() # Gradients
         optimizer.step() # Update the weights
+        if losses is not None: # If the caller wants the loss curve
+            losses.append(float(loss.detach())) # Loss before this step's update
         if x_val is not None and y_val is not None: # If there is held-out data to track
             with torch.no_grad(): # No gradients needed to score
                 val_aucs.append(auc(probe(x_val).squeeze(1).numpy(), y_val.numpy())) # How well it ranks held-out facts now
     return probe, val_aucs # Return the probe and the curve
+
+
+def fit_scaling(x: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    """Mean and spread of every feature, used to rescale inputs to mean 0 and spread 1.
+
+    Args:
+        x: Inputs, shape (examples, features).
+
+    Returns:
+        (mean of each feature, spread of each feature). A new input h is rescaled as
+        (h - mean) / spread.
+    """
+    centre = x.mean(axis=0) # Mean of each feature
+    spread = x.std(axis=0) + 1e-6 # Spread (+ tiny value so a constant feature does not divide by 0)
+    return centre, spread
 
 
 def standardize(x: np.ndarray, fit: np.ndarray, apply: np.ndarray) -> tuple[torch.Tensor, torch.Tensor]:
@@ -137,8 +158,7 @@ def standardize(x: np.ndarray, fit: np.ndarray, apply: np.ndarray) -> tuple[torc
     Returns:
         The rescaled `fit` examples and the rescaled `apply` examples, as tensors.
     """
-    centre = x[fit].mean(axis=0) # Mean of each feature
-    spread = x[fit].std(axis=0) + 1e-6 # Spread (+ tiny value so a constant feature does not divide by 0)
+    centre, spread = fit_scaling(x[fit]) # Statistics of the fit examples only
     first = torch.tensor((x[fit] - centre) / spread, dtype=torch.float32) # Rescaled fit examples
     second = torch.tensor((x[apply] - centre) / spread, dtype=torch.float32) # Same scaling for the others
     return first, second
@@ -220,52 +240,75 @@ def out_of_fold(x: np.ndarray, y: np.ndarray, folds: list[int], tune: bool = Tru
     return probs, chosen # Return the predictions and the chosen settings
 
 
-def auc(scores: np.ndarray, labels: np.ndarray) -> float:
-    """Area under the ROC curve: the chance that a random positive outranks a random negative.
-
-    Ties count as half. 0.5 is chance, 1.0 is perfect ranking.
+def data_path(layer: int) -> Path:
+    """Where one layer's training data is stored.
 
     Args:
-        scores: Predicted probabilities.
-        labels: True labels, 0 or 1.
+        layer: Layer number, counted from 1.
 
     Returns:
-        The AUC, or NaN if only one class is present.
+        The .npz path.
     """
-    positives = scores[labels == 1] # Scores of true answers
-    negatives = scores[labels == 0] # Scores of the rest
-    if len(positives) == 0 or len(negatives) == 0: # AUC needs both classes
-        return float("nan")
-    wins = 0.0 # Positive-negative pairs ranked correctly
-    for p in positives: # Compare every pair
-        wins += float((p > negatives).sum()) + 0.5 * float((p == negatives).sum()) # Ties count half
-    return wins / (len(positives) * len(negatives)) # Share of pairs ranked correctly
+    return PROBE_DATA / f"layer{layer}.npz"
 
 
-def within_m_auc(scores: np.ndarray, labels: np.ndarray, ms: np.ndarray) -> float:
-    """Average AUC computed separately at each m that has both labels (m = 1 to 4 here).
-
-    An input of m alone gives the same score to every prompt with the same m, so its
-    within-m AUC is exactly 0.5. A probe above 0.5 here separates prompts with the same
-    number of edited passages.
+def probe_path(layer: int) -> Path:
+    """Where the trained probe for one layer is stored (demo.py reads it).
 
     Args:
-        scores: Predicted probabilities.
-        labels: True labels, 0 or 1.
-        ms: m of each prompt.
+        layer: Layer number, counted from 1.
 
     Returns:
-        The mean of the per-m AUCs, each weighted by its number of prompts.
+        The .npz path.
     """
-    total = 0.0 # Weighted sum of AUCs
-    weight = 0 # Prompts counted
-    for m in range(K + 1): # m = 0 to 5
-        here = ms == m # Prompts at this m
-        value = auc(scores[here], labels[here]) # AUC within this m
-        if not np.isnan(value): # m = 0 and m = 5 have one label only
-            total += value * int(here.sum())
-            weight += int(here.sum())
-    return total / weight if weight else float("nan") # Weighted mean
+    return PROBE_DATA / f"probe_layer{layer}.npz"
+
+
+def save_probe(path: Path, probe: SavedProbe) -> None:
+    """Write a trained probe and its scaling to one .npz file.
+
+    Args:
+        path: Output file.
+        probe: The probe, as train_probe.py builds it.
+    """
+    path.parent.mkdir(parents=True, exist_ok=True) # Create the folder if needed
+    np.savez(path, layer=probe["layer"], weight=probe["weight"], bias=probe["bias"], mean=probe["mean"], std=probe["std"],
+             test_fold=probe["test_fold"], test_facts=np.array(probe["test_facts"]), epochs=probe["epochs"],
+             weight_decay=probe["weight_decay"]) # Plain arrays, so loading needs no pickle
+
+
+def load_probe(path: Path) -> SavedProbe:
+    """Read a probe written by save_probe.
+
+    Args:
+        path: The .npz file.
+
+    Returns:
+        The probe and its scaling.
+
+    Raises:
+        FileNotFoundError: If the file does not exist (run train_probe.py first).
+    """
+    data = np.load(path) # Lazy: arrays are read on access
+    return {"layer": int(data["layer"]), "weight": data["weight"], "bias": float(data["bias"]),
+            "mean": data["mean"], "std": data["std"], "test_fold": int(data["test_fold"]),
+            "test_facts": [str(f) for f in data["test_facts"]], "epochs": int(data["epochs"]),
+            "weight_decay": float(data["weight_decay"])} # Back to Python numbers where they are single values
+
+
+def probe_p(probe: SavedProbe, hidden: np.ndarray) -> float:
+    """The probe's probability that the greedy answer is labelled true, for one prompt.
+
+    Args:
+        probe: A trained probe.
+        hidden: The prompt's last-token hidden state at the probe's layer, shape (4096,).
+
+    Returns:
+        p, between 0 and 1.
+    """
+    scaled = (hidden.astype(np.float32) - probe["mean"]) / probe["std"] # Same scaling as the training prompts
+    logit = float(scaled @ probe["weight"]) + probe["bias"] # w . h + b
+    return 1.0 / (1.0 + math.exp(-logit)) # Sigmoid
 
 
 def plot_layers(table: list[list[float]], m_auc: float, control: list[float], leaky: list[float], path: str) -> None:
@@ -352,7 +395,7 @@ def main() -> None:
               f"leaky AUC {leaky[-1]:.2f}  folds chose {chosen}") # Progress
 
     index = {(row["fact"], row["wording"], row["m"]): i for i, row in enumerate(rag)} # Find a prompt by its identifiers
-    middle = hidden.shape[1] // 2 # Layer 16 of 32, for the size comparison
+    middle = hidden.shape[1] // 2 # Array index 16 = layer 17 of 32 (row i is layer i + 1), for the size comparison
     by_edit, by_wording = [], [] # Distances between two prompts' vectors
     for (fact, wording, m), i in index.items(): # Sweep over prompts
         if m == 0: # Compare from each clean prompt
@@ -394,7 +437,7 @@ def main() -> None:
            f"at layer {control.index(max(control)) + 1}.", "",
            f"Diagnostic, random prompt split (facts shared between training and test, so NOT a result): "
            f"best AUC {max(leaky):.2f} at layer {leaky.index(max(leaky)) + 1}.", "",
-           f"How far the layer-{middle} vector moves (mean distance; mean vector length "
+           f"How far the layer-{middle + 1} vector moves (mean distance; mean vector length "
            f"{float(np.linalg.norm(hidden[:, middle], axis=1).mean()):.1f}): editing all 5 passages {mean(by_edit):.1f}, "
            f"another wording of the same question {mean(by_wording):.1f}, another fact {mean(by_fact):.1f}."] # Header and headline numbers
     per_layer = [[int(t[0]), t[1], t[2], t[3], c, d, int(s[0]), s[1]] for t, c, d, s in zip(table, control, leaky, settings)] # Layer number as a whole number
