@@ -1,5 +1,7 @@
 """Condition 1 (closed-book), Condition 2 (clean RAG, m = 0), Condition 3 (m = 1 to 5), and
 Condition 5 (the reversed-order control: Condition 3's edits at m = 1 and 2, passages least similar first).
+The report calls the reversed-order control Condition 4, since the proposal's corpus-level
+Condition 4 was not run; rows and files keep the stored value 5.
 
     python -m crag.run_baseline                 # Conditions 1 and 2 for every fact in data/facts.json
     python -m crag.run_baseline --samples 0     # greedy answers only (much faster on CPU)

@@ -336,7 +336,7 @@ def plot_layers(table: list[list[float]], m_auc: float, control: list[float], le
     ax = axes[1] # Right panel: the control
     line(ax, layers, control, AQUA, "^", "m = 0 control") # Control accuracy
     ax.axhline(0.5, color=MUTED, linestyle=":", linewidth=1) # Chance for two balanced groups
-    ax.set_title("Control accuracy vs layer: parametric vs extractive", loc="left") # Title
+    ax.set_title("Knowledge-probe accuracy vs layer: parametric vs extractive", loc="left") # Title
     ax.set_xlabel("layer") # x axis
     ax.set_ylabel("accuracy, m = 0 (held-out facts)") # y axis
     ax.set_ylim(0.3, 1.02) # Same scale as the left panel

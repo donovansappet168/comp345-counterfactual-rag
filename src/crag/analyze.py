@@ -525,11 +525,11 @@ def reversed_order_section(rows: list[Row]) -> list[str]:
     Returns:
         Markdown lines.
     """
-    out = ["## Condition 5: reversed order (position versus similarity)", "",
+    out = ["## Condition 4: reversed order (position versus similarity; stored as condition 5)", "",
            "Same passages and edits as Condition 3 at m = 1 and 2, shown least similar first. "
            "Retriever rank 1 is the passage most similar to the question."] # Section intro
     if not any(row["condition"] == 5 for row in rows): # The run has no Condition 5
-        return out + ["", "No Condition 5 rows in this run."]
+        return out + ["", "No reversed-order rows in this run."]
     lines: list[list[object]] = [] # One row per (m, condition)
     for m in (1, 2): # The values Condition 5 runs
         pairs = reversed_pairs(rows, m) # Matched prompts
@@ -548,8 +548,8 @@ def reversed_order_section(rows: list[Row]) -> list[str]:
         c5 = mean([pair[1]["true_rate"] for pair in matched]) # type: ignore[misc]
         lines.append([k + 1, len(matched), k + 1, c3, K - k, c5, c5 - c3]) # Rank, count, positions, rates, change
     out += ["", "m = 1, by the retriever rank of the one edited passage (true-answer rate):"] # Lead-in
-    out += md_table(["edited rank", "pairs", "position in C3", "true rate C3", "position in C5", "true rate C5",
-                     "C5 minus C3"], lines) # The table
+    out += md_table(["edited rank", "pairs", "position in C3", "true rate C3", "position in C4", "true rate C4",
+                     "C4 minus C3"], lines) # The table
     return out # Return the section
 
 

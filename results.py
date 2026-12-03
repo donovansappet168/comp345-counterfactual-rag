@@ -206,12 +206,12 @@ def position_section(rows: list[Row]) -> None:
 
 
 def reversed_section(rows: list[Row]) -> None:
-    """Print Condition 5: does an edit matter because of its similarity or its position?
+    """Print Condition 4 (stored as condition 5): does an edit matter because of its similarity or its position?
 
     Args:
         rows: Every row of the full run.
     """
-    heading("5. Similarity vs. position (Condition 5: same edits, passages in reversed order)")
+    heading("5. Similarity vs. position (Condition 4: same edits, passages in reversed order)")
     pairs = reversed_pairs(rows, 1) # m = 1 pairs: one edited passage
     lines: list[list[object]] = [] # One line per retriever rank
     rates: dict[tuple[str, int], float] = {} # (condition, rank) -> true rate
@@ -221,9 +221,9 @@ def reversed_section(rows: list[Row]) -> None:
         c5 = mean([pair[1]["true_rate"] or 0.0 for pair in matched]) # Shown at position 5 - k
         rates[("c3", k)], rates[("c5", k)] = c3, c5 # Keep for the decomposition
         lines.append([k + 1, len(matched), k + 1, c3, K - k, c5]) # The line
-    table(["edited rank", "pairs", "position (C3)", "true rate (C3)", "position (C5)", "true rate (C5)"], lines)
+    table(["edited rank", "pairs", "position (C3)", "true rate (C3)", "position (C4)", "true rate (C4)"], lines)
     # Model: rate = a + R(rank) + P(position). Comparing the most and least similar edits in
-    # both orders separates the two: C3 differs by R and P together, C5 by R minus P.
+    # both orders separates the two: C3 differs by R and P together, C4 by R minus P.
     together = rates[("c3", K - 1)] - rates[("c3", 0)] # Rank 5 at position 5 minus rank 1 at position 1
     against = rates[("c5", K - 1)] - rates[("c5", 0)] # Rank 5 at position 1 minus rank 1 at position 5
     print(f"  Editing the most similar passage instead of the least similar: -{(together + against) / 2:.2f} true rate")
@@ -268,12 +268,25 @@ def probes_section(rows: list[Row]) -> None:
     if moves: # Written by probes.py
         print(f"  last-token vector at {moves.group(1)}, mean distance: all 5 passages edited {moves.group(2)}, "
               f"another wording {moves.group(3)}, another fact {moves.group(4)}")
-    print(f"  control (parametric vs extractive at m = 0): accuracy {control['control_accuracy']:.2f} "
+    print(f"  knowledge probe (control in the proposal; parametric vs extractive at m = 0): accuracy {control['control_accuracy']:.2f} "
           f"at layer {int(control['layer'])}")
     print()
-    table(["layer", "accuracy", "AUC", "within-m AUC", "control accuracy"],
+    table(["layer", "accuracy", "AUC", "within-m AUC", "knowledge-probe accuracy"],
           [[int(r["layer"]), r["accuracy"], r["auc"], r["within_m_auc"], r["control_accuracy"]]
            for r in layers if int(r["layer"]) % 4 == 1 or r is best or r is top_auc]) # Every 4th layer, plus the best ones
+    checks = folder / "probe_checks.csv" # Written by python -m crag.probe_checks
+    if checks.exists(): # The layer-28 checks have been run
+        print()
+        print("Checks on the layer-28 probe (python -m crag.probe_checks; split by fact):")
+        with open(checks, encoding="utf-8", newline="") as f: # One line per check
+            lines = [[row["check"], row["description"], int(row["prompts"]), float(row["AUC"]),
+                      "" if row["within-m AUC"] in ("", "nan") else float(row["within-m AUC"])]
+                     for row in csv.DictReader(f)] # Blank within-m where it does not apply
+        table(["check", "description", "prompts", "AUC", "within-m AUC"], lines)
+        gain = re.search(r"gain over m alone: ([\d.]+), 95% interval \[([\d.]+), ([\d.]+)\]",
+                         (folder / "probe_checks.md").read_text(encoding="utf-8")) # Check A's interval
+        if gain: # Found
+            print(f"  check A gain over m alone: {gain.group(1)} (95% interval {gain.group(2)} to {gain.group(3)})")
 
 
 def failure_section(rows: list[Row]) -> None:

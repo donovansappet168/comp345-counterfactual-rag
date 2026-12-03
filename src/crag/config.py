@@ -29,7 +29,7 @@ MAX_NEW_TOKENS = 192    # max number of tokens used for answer - room for Llama 
                         # the second value after token 64; in a 50-answer test at 512 tokens, every
                         # label was already final by 128 and 96% of answers ended on their own by 192)
 SEED = 345              # uniform seed for repeatability
-REVERSED_DOSES = [1, 2] # values of m for Condition 5, the reversed-order control: the same edited passages, shown
+REVERSED_DOSES = [1, 2] # values of m for Condition 4 (stored as condition 5), the reversed-order control: the same edited passages, shown
                         # least similar first, so a passage's position no longer matches its similarity rank.
                         # Only m = 1 and 2, where one or two edits make each passage's effect easy to read
                         # (600 prompts for 100 facts, about 3 hours on a Colab L4; added 2026-11-26)
@@ -68,6 +68,8 @@ PROBE_LAYER = 28        # the layer with the highest within-m AUC (0.74) in the 
 PROBE_EPOCHS = 28       # default epochs (full-batch Adam steps): layer 28's median chosen step count in probe_layers.csv
 PROBE_DECAY = 1.0       # default L2 penalty: the one layer 28's folds chose most often
 PROBE_DATA = RESULTS / FINAL_RUN / "probe_data"                 # committed training data and trained probe for one layer
+MLP_HIDDEN = 64         # hidden units of the nonlinear probe in probe_checks.py (4096 -> 64 -> 1)
+MLP_LR = 1e-3           # its Adam learning rate (lower than PROBE_LR, since the network has far more weights)
 DEMO_FACT = "mexico_president_2024"  # demo.py's default fact; train_probe.py holds out this fact's fold so the probe never sees it.
                         # Picked from the held-out facts as a clear case (p = 0.79 at m = 0, 0.45 at m = 3); the probe
                         # is wrong on others, e.g. nafta_start in the same fold (p about 0.3 at every m)

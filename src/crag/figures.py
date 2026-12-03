@@ -233,7 +233,7 @@ def plot_fact_curves(rows: list[Row], group_of: dict[str, str], path: str) -> No
 
 
 def plot_reversed(rows: list[Row], path: str) -> None:
-    """Condition 3 against Condition 5 at m = 1, by retriever rank and by prompt position.
+    """Condition 3 against Condition 4 (reversed order; stored as condition 5) at m = 1, by retriever rank and by prompt position.
 
     Left: x is the edited passage's retriever rank. Right: x is its place in the prompt.
     Whichever panel shows the two lines on top of each other is what drives the effect.
@@ -243,13 +243,13 @@ def plot_reversed(rows: list[Row], path: str) -> None:
         path: Output PNG.
     """
     pairs = reversed_pairs(rows, 1) # Matched prompts with one edited passage
-    if not pairs: # The run has no Condition 5
+    if not pairs: # The run has no reversed-order rows
         return
     fig, axes = plt.subplots(1, 2, figsize=(9, 3.6), sharey=True) # Two panels
     for panel, by_position in [(0, False), (1, True)]: # Rank, then position
         ax = axes[panel] # This panel
         for index, text, color, marker in [(0, "Condition 3 (most similar first)", BLUE, "o"),
-                                           (1, "Condition 5 (reversed)", ORANGE, "s")]: # The two conditions
+                                           (1, "Condition 4 (reversed)", ORANGE, "s")]: # The two conditions
             xs, rates = [], [] # Points of this line
             for k in range(K): # Retriever rank k + 1
                 here = [pair[0] if index == 0 else pair[1] for pair in pairs if pair[0].get("edited_slots") == [k]] # Rows whose one edit has this rank
@@ -265,7 +265,7 @@ def plot_reversed(rows: list[Row], path: str) -> None:
         ax.grid(alpha=0.3) # Light grid
     axes[0].set_ylabel("true-answer rate (m = 1)") # y axis
     axes[0].legend(loc="lower right") # Legend
-    fig.suptitle("Similarity vs position: true-answer rate at m = 1, Condition 3 vs Condition 5", x=0.02, ha="left") # What is plotted and compared
+    fig.suptitle("Similarity vs position: true-answer rate at m = 1, Condition 3 vs Condition 4", x=0.02, ha="left") # What is plotted and compared
     fig.tight_layout() # Fit everything
     fig.savefig(path, dpi=DPI) # Save
     plt.close(fig) # Free memory
@@ -325,7 +325,7 @@ def main() -> None:
     plot_passage1(rows, str(out_dir / "fig_passage1.png")) # Figure: Passage 1 split
     plot_step_drops(rows, str(out_dir / "fig_step_drops.png")) # Figure: drop by added passage
     plot_fact_curves(rows, group_of, str(out_dir / "fig_fact_curves.png")) # Figure: per-fact fits
-    plot_reversed(rows, str(out_dir / "fig_reversed_order.png")) # Figure: Condition 5 against Condition 3
+    plot_reversed(rows, str(out_dir / "fig_reversed_order.png")) # Figure: Condition 4 (reversed order) against Condition 3
     plot_example_curves(rows, str(out_dir / "fig_example_curves.png")) # Figure: single questions vs the average
     print(f"wrote figures to {out_dir}") # Say where
 
