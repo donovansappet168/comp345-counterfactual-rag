@@ -5,12 +5,24 @@ __pycache__/
 .mypy_cache/
 .ipynb_checkpoints/
 *.log
+# Except the probe run's log: it records the L2 penalty and step count each fold chose, which results.py prints
+!results/colab-l4-full/analysis/probes.log
 
 # Large or regenerable data: the corpus and passage index (about 200 MB; see "Getting the data"
 # in the README) and the saved hidden states (a 32 x 4096 array per prompt)
 data/raw/
 results/hidden/
 results/*/hidden/
+
+# The Hugging Face dataset export (about 750 MB; rebuild with hf/export_dataset.py, upload with hf upload).
+# Its README.md and license files stay in git
+hf/dataset/hidden_states/
+hf/dataset/*.jsonl
+
+# Intermediate copies from the 5 Colab sessions of the full run; baseline.jsonl and labeling/ hold the final data
+results/colab-l4-full/baseline_after_session4.jsonl
+results/colab-l4-full/baseline_session1.jsonl
+results/colab-l4-full/session1_hand_labels.csv
 
 # The report build reads from Donovan's notes; the finished report and slides are copied to docs/
 report/

@@ -140,7 +140,7 @@ def to_sentences(lines: list[str]) -> list[str]:
     text = "\n".join(lines) # Back into one text, line breaks kept for now
     # pypdf sometimes returns half of a math symbol, which cannot be saved as UTF-8. Drop those.
     text = text.encode("utf-8", errors="ignore").decode("utf-8") # Drop half-symbols that cannot be saved as UTF-8
-    text = re.sub(r"(\w)-\n(\w)", r"\1\2", text)  # words split across lines: "petro-\nleum" # Re-join words split across lines (petro-/leum -> petroleum)
+    text = re.sub(r"(\w)-\n(\w)", r"\1\2", text) # Re-join words split across lines (petro-/leum -> petroleum)
     text = re.sub(r"\s+", " ", text) # All whitespace (incl. line breaks) -> single spaces
     return re.split(r"(?<=[.!?])\s+(?=[A-Z\"“])", text) # Split after . ! ? when the next word starts with a capital or a quote
 

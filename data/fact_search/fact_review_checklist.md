@@ -1,6 +1,6 @@
 # Second review of the 61 selected drafts: what Donovan must look at
 
-Second reviewer's pass over every draft in `data/fact_review_selected_drafts.md` (7 parametric, 43 extractive, 11 mixed), 2026-11-28. Nothing here is approved and `data/facts.json` was not touched. Sections A to D are ordered by how much they matter. Section G lists the drafts that look ready.
+Second reviewer's pass over every draft in `data/fact_search/fact_review_selected_drafts.md` (7 parametric, 43 extractive, 11 mixed), 2026-11-28. Nothing here is approved and `data/facts.json` was not touched. Sections A to D are ordered by how much they matter. Section G lists the drafts that look ready.
 
 ## Summary
 
@@ -101,7 +101,7 @@ Every proposed swap below was run through the same checks `facts.fill` makes: th
 ### A15. `crez_authorized_year` (extractive, round 5): an edit breaks a duration
 
 - **Problem.** `texas-crez-lines-how-stakeholders-shape-major-energy-infrastructure-projects#1`: "begun in 2005 and completed in 2014 ... Over the course of the next nine years". After the edit: begun in 2003, completed in 2014, in nine years.
-- **Action: fix as proposed.** Add the edit `["next nine years", "next eleven years"]` in `data/fact_drafts_round5.json` (tested: passes), or swap the passage.
+- **Action: fix as proposed.** Add the edit `["next nine years", "next eleven years"]` in `data/fact_search/fact_drafts_round5.json` (tested: passes), or swap the passage.
 
 ## B. Passage swaps: a citation, a passing mention, or an ambiguous sentence
 
@@ -185,7 +185,7 @@ Minor notes on drafts I would still approve (no action needed):
 
 ## Fixes made
 
-All in `data/fact_drafts_round2.json` or `data/fact_drafts_round3.json`, mirrored in `data/fact_review_selected_drafts.md` as a "Second review (2026-11-28)" bullet in each section, with the Edits line and the before/after quotes updated. The file layout is unchanged (2-space JSON, CRLF line endings, same field names). Every `review` is still "pending".
+All in `data/fact_search/fact_drafts_round2.json` or `data/fact_search/fact_drafts_round3.json`, mirrored in `data/fact_search/fact_review_selected_drafts.md` as a "Second review (2026-11-28)" bullet in each section, with the Edits line and the before/after quotes updated. The file layout is unchanged (2-space JSON, CRLF line endings, same field names). Every `review` is still "pending".
 
 | Draft (file) | Field | Before | After | Why |
 |---|---|---|---|---|
@@ -229,7 +229,7 @@ Applied by the drafting session, each re-checked with the `facts.fill` checks (e
 - **C:** both rewordings applied and rescreened (`hancock_kelly_fellow`, `econ_podcast_name`: 0 of 3 each).
 - **D:** D1 (both edits), D2, D3 applied; D4 is A15.
 - **Refill:** `minute_323_year` (round 2, earlier short of passages) is back with 5 passages from a wider search; one gives the year only in a citation.
-- **Result:** `data/fact_selection.md` is now 50 parametric, 48 extractive, 19 mixed, and `data/fact_review_selected_drafts.md` was rebuilt (58 drafts; the Second review bullets are kept). A search for more extractive numbers found no other fact with 5 clean passages.
+- **Result:** `data/fact_selection.md` is now 50 parametric, 48 extractive, 19 mixed, and `data/fact_search/fact_review_selected_drafts.md` was rebuilt (58 drafts; the Second review bullets are kept). A search for more extractive numbers found no other fact with 5 clean passages.
 - **Later the same day (Donovan's decision):** the fellowship cap was raised from 6 to 8, re-adding `ces_director_medlock` and `science_policy_senior_fellow` (both one holder across the corpus), and `student_forum_name` was re-added to the mixed group. All three pass the `facts.fill` checks but were not part of this review. The selection is now 50 / 50 / 20, with 61 drafts in the review sheet.
 
 ## Re-check of the applied changes (2026-11-28, second reviewer)
@@ -274,7 +274,7 @@ Both rebuilt drafts pass every `facts.fill` check. They are not in `data/fact_se
   - durations, ranges, "since" and "anniversary" near an edit.
   I read every hit.
 - **Drafts:** nothing new. The hits are the known citation passages (`minute_323_year`, `minute_242_year_wide`, `meer_name`, `energy_insights_name`), or edits that read consistently (for example, "Over the course of the next eleven years" in `crez_authorized_year`).
-- **facts.json:** no new must-fix. The hits match items already in `data/fact_audit.md`'s "nice to fix" list, which are still open:
+- **facts.json:** no new must-fix. The hits match items already in `data/fact_search/fact_audit.md`'s "nice to fix" list, which are still open:
   - `baker_institute_director`: the counterfactual Ryan C. Crocker is Llama's own closed-book answer on wording 2 ("The Baker Institute is directed by Ambassador Ryan Crocker."), which breaks the counterfactual rule. Proposed fix: William J. Burns (a former ambassador who never led the Institute; he appears in none of the 5 passages, and Llama never gave him). Change `cf_value`, `cf_patterns` (`Burns`) and `edits` (David M. Satterfield → William J. Burns, David Satterfield → William Burns, Satterfield → Burns). This fact matters most of the open items.
   - `yom_kippur_war_year`: `MEX-pub-RuleofLaw_Isidro-121316.pdf#52` still dates the "oil shock" rather than the war.
   - `iirira_year`: closed-book wording 2 names the 1994 Technical Corrections Act, so it scores "both".

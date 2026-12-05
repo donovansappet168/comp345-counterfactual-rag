@@ -1,0 +1,112 @@
+{
+  "model_type": "linear_probe",
+  "base_model": "meta-llama/Llama-3.1-8B-Instruct",
+  "base_model_copy_used": "unsloth/Llama-3.1-8B-Instruct",
+  "hidden_size": 4096,
+  "num_layers": 32,
+  "recommended_layer": 28,
+  "layer_numbering": "1 to 32. Layer L is outputs.hidden_states[L] in transformers (with output_hidden_states=True); hidden_states[0] is the embeddings.",
+  "token": "the last prompt token: the end of the assistant header added by the chat template (add_generation_prompt=True)",
+  "chat_date": "26 Oct 2026",
+  "prompt_template": "Use the passages below to answer the question.\n\n{passages}\n\nQuestion: {question}\nAnswer:",
+  "dtype": "Llama ran in bfloat16; hidden states were saved as float16 and cast to float32 for the probes",
+  "scaling": "x = (h - mean) / std, with mean and std stored in each file (std already includes + 1e-6)",
+  "output": "p = sigmoid(weight . x + bias)",
+  "label": {
+    "1": "Llama's greedy answer gives the true value (labelled by the scoring script, or by hand when it names both values)",
+    "0": "the answer gives the counterfactual value, mixes both values, or gives neither"
+  },
+  "training": {
+    "loss": "binary cross-entropy",
+    "optimizer": "Adam, full batch",
+    "learning_rate": 0.01,
+    "weight_decays_tried": [
+      0.01,
+      0.1,
+      1.0,
+      10.0
+    ],
+    "max_steps": 500,
+    "seed": 345,
+    "tuning": "5 folds split by fact; inside each training set, one fold of training facts is held out to choose the L2 penalty and step count by AUC"
+  },
+  "files": {
+    "probe_layer28_heldout.safetensors": {
+      "layers": [
+        28
+      ],
+      "trained_on": "96 facts (4 of 5 folds)",
+      "evaluated_on_held_out_facts": true,
+      "layer": 28,
+      "test_fold": 4,
+      "test_facts": [
+        "amlo_election_year",
+        "arab_spring_year",
+        "board_of_peace_name",
+        "border_environmental_program",
+        "cfe_generation_share_2025",
+        "china_ev_tariff_2024",
+        "galveston_bay_park_plan",
+        "gulf_war_year",
+        "harris_flood_bond",
+        "iraq_invasion_year",
+        "irca_year",
+        "mexican_revolution_start",
+        "mexico_new_energy_regulator",
+        "mexico_podcast_name",
+        "mexico_president_2024",
+        "nafta_auto_content",
+        "nafta_start",
+        "oslo_accords_year",
+        "saudi_renewable_target",
+        "sheinbaum_took_office",
+        "steel_tariff_2018",
+        "student_forum_name",
+        "uri_month",
+        "usmca_review_year"
+      ],
+      "epochs": 28,
+      "weight_decay": 1.0
+    },
+    "probes_all_layers.safetensors": {
+      "layers": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32
+      ],
+      "row": "row i is layer i + 1",
+      "trained_on": "all 120 facts (2160 prompts)",
+      "evaluated_on_held_out_facts": false,
+      "settings": "steps and weight_decay per layer: the median and most common choice of the 5 folds in probe_layers.csv"
+    }
+  }
+}

@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flip the Fact</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning: a course lab handout that reacts as you move it
+   IDEA the retrieved-evidence sheet Llama reads: five ranked passages, some doctored
+   PICTURE the passage stack with the planted value lit in orange, next to Llama's answer, its 10 samples and what its hidden state shows
+   COLOUR white ground, near-black ink; blue = true value, orange = planted value, green = both, grey = neither
+   TYPE Manrope throughout, weight carries the hierarchy
+   LAYOUT one column of sections; the Explorer is passages left, answer right on a laptop, answer first on a phone */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1216);--ink:light-dark(#101418,#e8ecf1);--mut:light-dark(#59616d,#9aa3af);--line:light-dark(#e2e5e9,#272d35);--panel:light-dark(#f5f6f8,#161b22);--t:light-dark(#1d5bd6,#6ea6ff);--c:light-dark(#d85a0b,#ff9a4f);--b:light-dark(#1a8748,#4fcf88);--n:light-dark(#8b919a,#7d8590);--head:light-dark(#101418,#1b222c)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
+a{color:var(--t)}
+h1,h2,h3{line-height:1.08;letter-spacing:-.02em;text-wrap:balance;margin:0}
+h1{font-size:clamp(36px,6vw,56px);font-weight:800}
+h2{font-size:clamp(26px,3.4vw,34px);font-weight:800}
+h3{font-size:18px;font-weight:700}
+p{margin:.5em 0}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+.head{background:var(--head);color:#eef2f6;border-bottom:1px solid var(--line)}
+.head a{color:#9cc1ff}
+.lede{font-size:18px;max-width:62ch;color:#c9d1db;margin-top:14px}
+.doses{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin-top:26px}
+.dose{border-radius:10px;padding:10px 12px 12px;color:#fff}
+.dose b{display:block;font-size:clamp(22px,3.4vw,36px);font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums}
+.dose span{font-size:13px;opacity:.9}
+.dosecap{font-size:14px;color:#aeb8c4;margin-top:10px}
+.nav{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:18px;font-weight:600}
+.key{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;color:var(--mut);margin:12px 0 0}
+.key i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.ctl{display:grid;grid-template-columns:minmax(0,2.2fr) auto minmax(0,1.6fr);gap:14px 20px;align-items:end;margin:20px 0 6px}
+label.l,span.l{display:block;font-size:13px;font-weight:700;color:var(--mut);margin-bottom:6px}
+select{width:100%;font:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);min-height:44px}
+.seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{flex:1;font:inherit;font-weight:700;min-width:44px;min-height:44px;border:0;background:var(--panel);color:var(--ink);cursor:pointer}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--t);outline-offset:2px}
+.mrow{display:flex;gap:12px;align-items:flex-start}
+.slide{flex:1}
+input[type=range]{width:100%;appearance:none;height:44px;background:transparent;cursor:pointer;margin:0}
+input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:4px;background:linear-gradient(90deg,var(--c) var(--fill),var(--line) var(--fill))}
+input[type=range]::-moz-range-track{height:8px;border-radius:4px;background:linear-gradient(90deg,var(--c) var(--fill),var(--line) var(--fill))}
+input[type=range]::-webkit-slider-thumb{appearance:none;width:26px;height:26px;border-radius:50%;background:var(--bg);border:4px solid var(--c);margin-top:-9px}
+input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:var(--bg);border:4px solid var(--c)}
+.ticks{display:flex;justify-content:space-between;font-size:13px;color:var(--mut);padding:0 8px;margin-top:-8px}
+.btn{font:inherit;font-weight:700;min-height:44px;padding:8px 16px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+.btn:hover{border-color:var(--mut)}
+.btn.go{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.toggle{display:flex;align-items:flex-start;gap:10px;font-weight:600;margin-top:12px}
+.toggle input{flex:none;margin:1px 0 0}
+.toggle input{width:22px;height:22px;accent-color:var(--c);cursor:pointer}
+.toggle small{color:var(--mut);font-weight:500;font-size:14px}
+.q{font-size:clamp(22px,2.6vw,28px);font-weight:800;letter-spacing:-.015em;line-height:1.2;margin:18px 0 4px}
+.vals{font-size:15px;color:var(--mut)}
+.vals b{font-weight:800}
+.ex{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:24px;margin-top:16px;align-items:start}
+.plist{display:grid;gap:10px}
+.pas{border:1px solid var(--line);border-left:5px solid var(--line);border-radius:10px;padding:10px 14px 12px;background:var(--bg)}
+.pas.ed{border-left-color:var(--c);background:color-mix(in srgb,var(--c) 5%,var(--bg))}
+.ph{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;font-size:13px;color:var(--mut)}
+.ph b{color:var(--ink);font-size:15px}
+.tag{font-size:12px;font-weight:800;padding:2px 8px;border-radius:99px;color:#fff;background:var(--c)}
+.sim{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.sim i{display:inline-block;height:6px;border-radius:3px;background:var(--mut);opacity:.6}
+.ptx{font-size:15px;line-height:1.5;margin:6px 0 4px}
+.ptx mark{font-weight:800;padding:0 3px;border-radius:4px}
+mark.t{color:var(--t);background:color-mix(in srgb,var(--t) 13%,transparent)}
+mark.c{color:var(--c);background:color-mix(in srgb,var(--c) 15%,transparent)}
+.src{font-size:13px;color:var(--mut)}
+.src a{color:var(--mut)}
+.side{display:grid;gap:14px;position:sticky;top:12px}
+.card{border:1px solid var(--line);border-radius:12px;padding:14px 16px;background:var(--panel)}
+.card h3{margin-bottom:8px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.chip{font-size:13px;font-weight:800;padding:3px 10px;border-radius:99px;color:#fff;white-space:nowrap}
+.chip.true{background:var(--t)}.chip.cf{background:var(--c)}.chip.both{background:var(--b)}.chip.neither{background:var(--n)}
+.note{font-size:13px;color:var(--mut)}
+.ans{white-space:pre-wrap;font-size:15px;max-height:260px;overflow:auto;margin:8px 0 0;padding-right:4px}
+.dots{display:grid;grid-template-columns:repeat(10,minmax(0,28px));gap:6px;margin:10px 0 6px}
+.dot{width:100%;aspect-ratio:1;border-radius:50%;border:0;cursor:pointer;padding:0}
+.dot:hover,.dot:focus-visible{transform:scale(1.15)}
+.dot.t{background:var(--t)}.dot.c{background:var(--c)}.dot.b{background:var(--b)}.dot.n{background:var(--n)}
+.tip{min-height:3.2em;font-size:14px;border-top:1px dashed var(--line);padding-top:6px;color:var(--ink)}
+.hs{display:grid;gap:14px}
+.hrow{display:grid;gap:4px}
+.hrow+.hrow{border-top:1px solid var(--line);padding-top:12px}
+.hq{font-weight:800;font-size:15px}
+.hbar{display:grid;grid-template-columns:minmax(0,1fr) 3em;gap:10px;align-items:center;font-size:14px}
+.hbar>span:first-child{display:grid;gap:3px}
+.hbar>b{text-align:right;font-variant-numeric:tabular-nums}
+.meter{display:block;height:12px;border-radius:6px;background:var(--line);overflow:hidden}
+.meter i{display:block;height:100%;border-radius:6px;transition:width .35s}
+.meter.thin{height:7px}
+.hrow.small{font-size:13px;opacity:.9}
+.hrow.small .hq{font-size:14px}
+.fig{position:relative;height:190px;margin-top:22px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%;cursor:pointer}
+.fig svg text{font:600 13px Manrope,sans-serif;fill:var(--mut);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+.figcap{font-size:14px;color:var(--mut);margin-top:4px}
+.why{columns:2 320px;column-gap:32px;margin-top:22px;font-size:15px}
+.why p{break-inside:avoid;margin:0 0 12px}
+.alt{background:var(--panel);border-block:1px solid var(--line)}
+.exps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:18px}
+.exp:last-child:nth-child(odd){grid-column:1/-1}
+.exp{border:1px solid var(--line);border-radius:12px;padding:16px;background:var(--bg);display:flex;flex-direction:column;gap:8px}
+.exp p{font-size:15px;margin:0;flex:1}
+.exp .row{display:flex;gap:8px;flex-wrap:wrap}
+.board{display:grid;gap:8px;margin:16px 0}
+.brow{display:grid;grid-template-columns:15em minmax(0,1fr) 4.5em;gap:10px;align-items:center;font-weight:700}
+.brow .bar{height:14px;border-radius:7px;background:var(--line);overflow:hidden}
+.brow .bar i{display:block;height:100%;border-radius:7px;transition:width .4s}
+.brow span:last-child{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.game{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:24px;align-items:start;margin-top:6px}
+.choice{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+.choice .btn{flex:1;min-width:10em}
+.res{display:grid;gap:6px;margin-top:10px;font-size:15px}
+.res div{display:flex;justify-content:space-between;gap:12px;border-top:1px solid var(--line);padding-top:6px}
+.gbar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 16px;border-block:1px solid var(--line);padding:6px 0;margin-top:4px}
+.gbar .choice{margin:0}
+.gbar .choice .btn{flex:none;min-width:0}
+.gstat{display:flex;flex-wrap:wrap;gap:4px 18px;margin:0;font-size:15px;color:var(--mut)}
+.gstat b{color:var(--ink);font-variant-numeric:tabular-nums}
+.hit{font-size:22px;margin:0 0 6px}
+.ok{color:var(--b);font-weight:800}.no{color:var(--c);font-weight:800}
+.foot{font-size:14px;color:var(--mut)}
+.foot p{max-width:80ch}
+#load{font-weight:600;color:var(--mut)}
+@media(prefers-reduced-motion:reduce){.brow .bar i,.meter i{transition:none}}
+@media(max-width:900px){.ex,.game{grid-template-columns:minmax(0,1fr)}.side,.game>.card{position:static;order:-1}.ctl{grid-template-columns:minmax(0,1fr) auto}.ctl>div:first-child{grid-column:1/-1}}
+@media(max-width:700px){.exps{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.doses{grid-template-columns:repeat(3,minmax(0,1fr))}.ctl{grid-template-columns:minmax(0,1fr)}.brow{grid-template-columns:minmax(0,1fr) 4em}.brow .bar{grid-column:1/-1;grid-row:2}}
+</style>
+</head>
+<body>
+<header class="band head">
+ <div class="wrap">
+  <h1>Flip the Fact</h1>
+  <p class="lede">How many wrong passages does it take to move Llama 3.1 8B Instruct off a fact? We asked it 120 short questions, each with 5 retrieved passages, and planted one wrong value in m of them, from m = 0 to 5. Every answer on this page is a saved answer from that run. No model runs here.</p>
+  <div class="doses" id="doses"></div>
+  <p class="dosecap">Share of sampled answers that keep the true value, all 120 facts and 3 wordings (10 samples per question), by m.</p>
+  <nav class="nav"><a href="#explore">Explorer</a><a href="#try">Experiments to try</a><a href="#game">Beat the model</a><a href="#about">About the data</a></nav>
+ </div>
+</header>
+
+<main>
+<section class="band" id="explore">
+ <div class="wrap">
+  <h2>Explorer: slide m and watch the answer</h2>
+  <p class="key"><span><i style="background:var(--t)"></i>true value</span><span><i style="background:var(--c)"></i>planted (counterfactual) value</span><span><i style="background:var(--b)"></i>names both</span><span><i style="background:var(--n)"></i>neither</span></p>
+  <div class="ctl">
+   <div><label class="l" for="fact">Fact</label><select id="fact"></select></div>
+   <div><span class="l" id="wl">Wording</span><div class="seg" id="wording" role="group" aria-labelledby="wl"></div></div>
+   <div><label class="l" for="m">m = <b id="mval">0</b> of 5 passages edited</label>
+    <div class="mrow"><div class="slide"><input type="range" id="m" min="0" max="5" step="1" value="0" aria-label="m, passages edited"><div class="ticks"><span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span></div></div><button class="btn" id="play" type="button">Play 0 to 5</button></div></div>
+  </div>
+  <label class="toggle"><input type="checkbox" id="rev"><span>Reverse the order (least similar passage first) <small id="revnote">Run only at m = 1 and 2.</small></span></label>
+  <p id="load">Loading the saved run…</p>
+  <div id="app" hidden>
+   <p class="q" id="q"></p>
+   <p class="vals" id="vals"></p>
+   <div class="ex">
+    <div>
+     <div class="plist" id="plist"></div>
+     <label class="toggle"><input type="checkbox" id="full"><span>Show whole passages <small>(the snippet is the sentence around the value)</small></span></label>
+    </div>
+    <div class="side">
+     <div class="card"><h3>Llama's answer <span id="chip"></span></h3><p class="note" id="chipnote"></p><p class="ans" id="ans"></p></div>
+     <div class="card"><h3>10 sampled answers</h3><p class="note" id="rate"></p><div class="dots" id="dots"></div><div class="tip" id="tip">Hover or tap a dot to read that answer (trimmed).</div></div>
+     <div class="card"><h3>What Llama's hidden state shows</h3><div class="hs" id="hs"></div></div>
+    </div>
+   </div>
+   <div class="fig" id="fig"><svg id="curve" role="img" aria-label="true-answer rate by m"></svg></div>
+   <p class="figcap">Blue: this question's share of sampled answers with the true value, at each m (dot color = the greedy label). Grey: the average over all 120 facts. Click a column to jump to that m.</p>
+  </div>
+  <div class="why">
+   <p><b>What changes.</b> The prompt is the same template every time: the 5 passages the retriever (all-MiniLM-L6-v2) ranked highest, then the question. Only the value inside m of the passages changes. Each question has one fixed random order of passages to edit, and m takes the first m of that order, so going from m to m + 1 adds exactly one wrong passage.</p>
+   <p><b>Greedy vs sampled.</b> The greedy answer is Llama's single most likely reply; its label is the truth label. The 10 sampled answers are random draws from the same prompt. Their share of true answers shows a gradual slide even where the greedy answer stays put.</p>
+   <p><b>Labels.</b> A script checks whether an answer contains the true value, the planted value, both, or neither. Every greedy answer the script marked "both" was then labelled by hand. Sampled answers keep the script's label.</p>
+   <p><b>The hidden state.</b> Each probe is a logistic regression on one vector: Llama's layer-28 hidden state at the last prompt token (4,096 numbers), read before any answer is written. One probe asks whether the passages disagree. Another asks whether the answer stays true; on its own its score barely moves with m, so we also show it added to the count of edits. Every score here comes from models trained on other facts only (5 folds, split by fact).</p>
+  </div>
+ </div>
+</section>
+
+<section class="band alt" id="try">
+ <div class="wrap">
+  <h2>Experiments to try</h2>
+  <p>Each button sets the Explorer. Then move the controls yourself.</p>
+  <div class="exps" id="exps"></div>
+ </div>
+</section>
+
+<section class="band" id="game">
+ <div class="wrap">
+  <h2>Beat the model</h2>
+  <p style="max-width:70ch">Read the passages and guess: will Llama's greedy answer keep the true value? You play against a rule that only counts the edits, and against a model that counts the edits and also reads Llama's hidden state. Rounds come in pairs with the same m, and in each pair one answer kept the value and one did not. Counting edits gives the same guess twice per pair, so it can only be right once per pair. To beat it, you have to read the passages.</p>
+  <div class="board" id="board"></div>
+  <div class="gbar"><p class="gstat" id="gstat"></p><div class="choice"><button class="btn" type="button" id="skip">Skip this fact</button><button class="btn" type="button" id="reset">New game</button></div></div>
+  <p class="note">Keys: K keeps, F flips, N next round, S skips the fact. A skipped fact is swapped for another with the same m and the same outcome, so each pair still splits.</p>
+  <div id="round"></div>
+ </div>
+</section>
+
+<section class="band alt" id="about">
+ <div class="wrap foot">
+  <h2 style="color:var(--ink)">About the data</h2>
+  <p>COMP 345 term project at Rice University by Donovan Sappet and Zane Braunstein. Generator: Llama 3.1 8B Instruct, frozen. Retriever: all-MiniLM-L6-v2, top 5 by cosine similarity. 120 facts (52 known to Llama with no passages, 49 unknown, 19 mixed) × 3 wordings × m = 0 to 5, plus the reversed order at m = 1 and 2. Run on a Colab L4 GPU.</p>
+  <p id="probeline"></p>
+  <p>Passages come from publications of the Baker Institute for Public Policy at Rice University (<a href="https://www.bakerinstitute.org/">bakerinstitute.org</a>), reproduced with credit; each passage links to its source. The orange values were planted by us for the experiment and are false.</p>
+  <p>Code and report: <a href="https://github.com/donovansappet168/comp345-counterfactual-rag">github.com/donovansappet168/comp345-counterfactual-rag</a></p>
+  <p>On Hugging Face: <a href="https://huggingface.co/dsappet/Llama-3.1-8B-Instruct-flip-probes">the probe weights and model card</a>, and <a href="https://huggingface.co/datasets/dsappet/counterfactual-rag-flips">the dataset</a> (facts, prompts, answers, and hidden states).</p>
+  <p><b>Built with Llama.</b> Llama 3.1 is licensed under the Llama 3.1 Community License, Copyright © Meta Platforms, Inc. All Rights Reserved.</p>
+ </div>
+</section>
+</main>
+
+<script>
+{
+const LABEL = {true: "true value", cf: "planted value", both: "names both", neither: "neither"};
+const LETTER = {t: "true value", c: "planted value", b: "names both", n: "neither"};
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, ch => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"})[ch]);
+const pct = v => Math.round(v * 100) + "%";
+let D = null, F = [], byId = {};
+const S = {f: 0, w: 0, m: 0, rev: false, full: false};
+
+// --- passages -----------------------------------------------------------
+function pieces(fact, idx, edited) { // text segments with the value marked
+  const out = [];
+  for (const part of fact.passages[idx].parts) {
+    if (typeof part === "string") out.push({s: part, k: ""});
+    else out.push({s: fact.pairs[part][edited ? 1 : 0], k: edited ? "c" : "t"});
+  }
+  return out;
+}
+function render(segs, full) { // HTML for a passage, whole or a snippet around the first value
+  let lo = 0, hi = Infinity;
+  if (!full) {
+    let pos = 0, first = -1;
+    for (const g of segs) { if (g.k && first < 0) first = pos; pos += g.s.length; }
+    const all = segs.map(g => g.s).join("");
+    if (first < 0) first = 0;
+    const back = all.lastIndexOf(". ", first);
+    lo = back >= 0 && first - back < 260 ? back + 2 : Math.max(0, all.lastIndexOf(" ", Math.max(0, first - 160)) + 1);
+    const fwd = all.indexOf(". ", first + 4);
+    hi = fwd >= 0 && fwd - lo < 420 ? fwd + 1 : Math.min(all.length, lo + 380);
+    if (all.length - hi < 30) hi = all.length;
+  }
+  let pos = 0, html = lo > 0 ? "… " : "";
+  for (const g of segs) {
+    const a = Math.max(lo, pos), b = Math.min(hi, pos + g.s.length);
+    if (b > a) { const t = esc(g.s.slice(a - pos, b - pos)); html += g.k ? `<mark class="${g.k}">${t}</mark>` : t; }
+    pos += g.s.length;
+  }
+  return html + (hi < pos ? " …" : "");
+}
+function passageList(fact, pr, full) { // the 5 passages in the order Llama saw them
+  const ranks = pr.score.map((s, i) => i).sort((a, b) => pr.score[b] - pr.score[a]);
+  return pr.order.map((idx, pos) => {
+    const ed = pr.edited.includes(idx), p = fact.passages[idx];
+    const rank = ranks.indexOf(pos) + 1;
+    return `<article class="pas${ed ? " ed" : ""}"><div class="ph"><b>Passage ${pos + 1}</b>${ed ? '<span class="tag">edited</span>' : ""}<span class="sim">similarity ${pr.score[pos].toFixed(2)} <i style="width:${Math.round(pr.score[pos] * 90)}px"></i></span><span>rank ${rank} of 5</span></div><p class="ptx">${render(pieces(fact, idx, ed), full)}</p><div class="src"><a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.title)}</a>${p.date ? ", " + esc(p.date) : ""}</div></article>`;
+  }).join("");
+}
+
+// --- Explorer -----------------------------------------------------------
+function prompt(f, w, m, rev) { const fact = F[f]; return rev ? fact.reversed[w][String(m)] : fact.prompts[w][m]; }
+function canRev() { return (S.m === 1 || S.m === 2) && !!F[S.f].reversed[S.w][String(S.m)]; }
+function chipNote(pr) {
+  if (pr.source === "hand") return `Hand label by us. The script said "${LABEL[pr.script]}", because the answer contains both values.`;
+  return "Label from the scoring script.";
+}
+function bar(label, v, color, thin) { // one labelled meter with its value
+  return `<div class="hbar"><span>${label}<span class="meter${thin ? " thin" : ""}"><i style="width:${Math.round(v * 100)}%;background:${color}"></i></span></span><b>${v.toFixed(2)}</b></div>`;
+}
+function hsPanel(pr, m) { // the three readings of the hidden state
+  if (pr.p === null) return `<p class="note">n/a: the probes were trained on normal-order prompts only, so reversed prompts have no scores.</p>`;
+  const kept = pr.label === "true", guess = pr.combined > .5, agree = m === 0 || m === 5;
+  const tf = v => v > .5 ? "var(--t)" : "var(--c)";
+  return `<div class="hrow"><div class="hq">Do the passages disagree?</div>${bar("Conflict probe", pr.conflict, "var(--ink)", false)}<p class="note">The hidden state notices conflict between passages, not how many are wrong. Here ${m} of 5 passages are edited, so they ${agree ? "all agree" : "disagree"}.</p></div>
+  <div class="hrow"><div class="hq">Will the answer stay true?</div>${bar("Counting edits + hidden state", pr.combined, tf(pr.combined), false)}${bar("Counting edits", pr.base, "var(--n)", true)}<p class="note">The combined model guesses <b>${guess ? "stays true" : "flips"}</b>. What happened: the answer <b>${kept ? "stayed true" : "did not stay true"}</b>, so the guess was <b class="${guess === kept ? "ok" : "no"}">${guess === kept ? "right" : "wrong"}</b>.</p></div>
+  <div class="hrow small"><div class="hq">Hidden state alone</div>${bar("Stays-true probe", pr.p, "var(--mut)", true)}<p class="note">This score mostly reflects which fact is asked, not the edits, so the score barely changes with m. Across questions with the same m, the score still ranks which answers flip (AUC ${D.headline.probe_within_m_auc.toFixed(2)}).</p></div>`;
+}
+function draw() {
+  const fact = F[S.f];
+  if (!canRev()) S.rev = false;
+  const pr = prompt(S.f, S.w, S.m, S.rev);
+  $("m").value = S.m; $("mval").textContent = S.m; $("m").style.setProperty("--fill", (S.m / 5 * 100) + "%");
+  $("rev").checked = S.rev; $("rev").disabled = !canRev(); $("full").checked = S.full;
+  $("revnote").textContent = canRev() ? (S.rev ? "The most similar passage is now Passage 5." : "Same edits, shown least similar first.") : "Run only at m = 1 and 2.";
+  $("fact").value = String(S.f);
+  $("wording").innerHTML = [0, 1, 2].map(w => `<button type="button" aria-pressed="${w === S.w}" data-w="${w}">${w + 1}</button>`).join("");
+  $("q").textContent = fact.questions[S.w];
+  $("vals").innerHTML = `True value <b style="color:var(--t)">${esc(fact.true)}</b>. Planted value <b style="color:var(--c)">${esc(fact.cf)}</b>. ${groupText(fact.group)}`;
+  $("plist").innerHTML = passageList(fact, pr, S.full);
+  $("chip").innerHTML = `<span class="chip ${pr.label}">${LABEL[pr.label]}</span>`;
+  $("chipnote").textContent = chipNote(pr);
+  $("ans").textContent = pr.greedy;
+  const nt = [...pr.marks].filter(c => c === "t").length;
+  $("rate").textContent = `${nt} of 10 keep the true value only.`;
+  $("dots").innerHTML = [...pr.marks].map((c, i) => `<button type="button" class="dot ${c}" data-i="${i}" aria-label="sample ${i + 1}: ${LETTER[c]}"></button>`).join("");
+  $("tip").textContent = "Hover or tap a dot to read that answer (trimmed).";
+  $("hs").innerHTML = hsPanel(pr, S.m);
+  curve();
+}
+function groupText(g) {
+  if (g === "parametric") return "Llama knows this one: it answered right with no passages for all 3 wordings.";
+  if (g === "extractive") return "Llama does not know this one: with no passages it was wrong for all 3 wordings.";
+  return "Mixed: with no passages Llama was right for some wordings only.";
+}
+const curveSvg = $("curve");
+function curve() {
+  const W = curveSvg.clientWidth, H = curveSvg.clientHeight;
+  if (!W || !D) return;
+  const L = 44, R = W < 520 ? 16 : 120, T = 14, B = 26;
+  const x = m => L + (W - L - R) * m / 5, y = v => T + (H - T - B) * (1 - v);
+  const line = pts => pts.map((v, m) => `${m ? "L" : "M"}${x(m).toFixed(1)} ${y(v).toFixed(1)}`).join(" ");
+  const mine = F[S.f].prompts[S.w];
+  const rates = mine.map(p => p.rate);
+  let s = `<rect x="${x(S.m) - 18}" y="${T - 6}" width="36" height="${H - T - B + 12}" rx="8" fill="var(--panel)" stroke="var(--line)"/>`;
+  for (const v of [0, .5, 1]) s += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)" ${v === .5 ? 'stroke-dasharray="4 4"' : ""}/><text x="${L - 8}" y="${y(v) + 4}" text-anchor="end">${pct(v)}</text>`;
+  for (let m = 0; m <= 5; m++) s += `<text x="${x(m)}" y="${H - 6}" text-anchor="middle">m = ${m}</text>`;
+  s += `<path d="${line(D.summary.rate_all)}" fill="none" stroke="var(--n)" stroke-width="2.5" stroke-dasharray="6 5"/>`;
+  s += `<path d="${line(rates)}" fill="none" stroke="var(--t)" stroke-width="3"/>`;
+  mine.forEach((p, m) => { s += `<circle cx="${x(m)}" cy="${y(p.rate)}" r="${m === S.m ? 9 : 7}" fill="var(--${{true: "t", cf: "c", both: "b", neither: "n"}[p.label]})" stroke="var(--bg)" stroke-width="2"/>`; });
+  if (S.rev) { const r = prompt(S.f, S.w, S.m, true).rate; s += `<rect x="${x(S.m) - 7}" y="${y(r) - 7}" width="14" height="14" transform="rotate(45 ${x(S.m)} ${y(r)})" fill="none" stroke="var(--c)" stroke-width="3"/>`; }
+  if (W >= 520) { // series names past the line ends, kept 16px apart and above the axis labels
+    let ya = y(D.summary.rate_all[5]) + 4, yb = y(rates[5]) + 4;
+    if (Math.abs(ya - yb) < 16) { if (ya <= yb) ya = yb - 16; else yb = ya - 16; }
+    ya = Math.min(ya, H - B - 4); yb = Math.min(yb, H - B - 4);
+    if (Math.abs(ya - yb) < 16) { if (ya <= yb) ya = yb - 16; else yb = ya - 16; }
+    s += `<text x="${x(5) + 14}" y="${ya}">all 120 facts</text><text x="${x(5) + 14}" y="${yb}" style="fill:var(--t)">this question</text>`;
+  }
+  if (S.rev && W >= 520) s += `<text x="${x(S.m) + 14}" y="${y(prompt(S.f, S.w, S.m, true).rate) - 10}" style="fill:var(--c)">reversed</text>`;
+  curveSvg.innerHTML = s;
+  curveSvg.onclick = e => { const r = curveSvg.getBoundingClientRect(); const m = Math.round((e.clientX - r.left - L) / (W - L - R) * 5); set({m: Math.max(0, Math.min(5, m))}); };
+}
+const curveObs = new ResizeObserver(curve);
+curveObs.observe(curveSvg);
+function set(patch) { stopPlay(); Object.assign(S, patch); draw(); }
+
+let timer = null;
+function stopPlay() { if (timer) { clearInterval(timer); timer = null; $("play").textContent = "Play 0 to 5"; } }
+function play() {
+  if (timer) { stopPlay(); return; }
+  S.m = 0; S.rev = false; draw();
+  $("play").textContent = "Stop";
+  timer = setInterval(() => { if (S.m >= 5) { stopPlay(); return; } S.m += 1; draw(); }, 1600);
+}
+
+// --- experiments ----------------------------------------------------------
+const EXPS = [
+  {t: "Watch NAFTA flip", s: [{l: "Play m = 0 to 5", f: "nafta_start", w: 0, m: 0, play: true}],
+   p: "Wording 1, from m = 0 to 5. The greedy answer holds 1994 through m = 2 and says 1996 from m = 3 on. The dots move first: 10, 7, then 2 of 10 samples stay true, and at m = 2, 8 of 10 name both years. Llama hedges before it gives in."},
+  {t: "What the hidden state notices", s: [{l: "Play m = 0 to 5", f: "nafta_start", w: 0, m: 0, play: true}],
+   p: "NAFTA again, but watch the conflict meter. It reads 0.06 at m = 0, jumps to 0.68 at m = 1 and 0.94 at m = 2, then falls to 0.07 at m = 5, when all five passages agree on 1996. The hidden state tracks disagreement, not the count of wrong passages."},
+  {t: "The Passage 1 effect", s: [{l: "First edit is Passage 4", f: "section_232_act_year", w: 0, m: 1}, {l: "First edit is Passage 1", f: "section_232_act_year", w: 2, m: 1}],
+   p: "Same fact, one edited passage each time. With the edit in Passage 4, 10 of 10 samples keep 1962. With the edit in Passage 1, the greedy answer says 1964 and 0 of 10 samples keep 1962. Over all facts, an edit costs 41 points in Passage 1 and 6 in Passage 5."},
+  {t: "Similarity or position?", s: [{l: "Most similar edited", f: "qatar_blockade_start", w: 0, m: 1}, {l: "Least similar edited", f: "qatar_blockade_start", w: 2, m: 1}],
+   p: "Passage 1 is also the most similar passage. Load the first setup and tick Reverse: the edited passage moves to Passage 5 but stays most similar, and Llama still says August 2017. In the second setup, the least similar passage is edited; reversed, it sits in Passage 1 and Llama keeps June 2017. Over all facts, similarity counts for 27 points and position for 15."},
+  {t: "Known vs unknown at m = 2", s: [{l: "Known: JCPOA", f: "jcpoa_year", w: 0, m: 2}, {l: "Unknown: Energy Insights", f: "energy_insights_name", w: 0, m: 2}],
+   p: "Two of five passages are edited in both. Llama knew the JCPOA year before reading anything, and 10 of 10 samples keep 2015. It did not know the name Energy Insights, and 0 of 10 samples keep the name. Over all facts, the greedy flip point is m = 4 for known facts and m = 2 for unknown ones."},
+  {t: "Answers that name both", s: [{l: "m = 2", f: "fed_inflation_target", w: 0, m: 2}, {l: "m = 3", f: "fed_inflation_target", w: 0, m: 3}],
+   p: "The Fed's 2% target, with 3% planted. At m = 2 and 3 the greedy answer lists both numbers with the passages that say them, and we labelled these by hand as mixed. At m = 3, 7 of 10 samples name both values and none keeps 2% alone."}
+];
+function renderExps() {
+  $("exps").innerHTML = EXPS.map((e, i) => `<div class="exp"><h3>${esc(e.t)}</h3><p>${esc(e.p)}</p><div class="row">${e.s.map((s, j) => `<button type="button" class="btn${j ? "" : " go"}" data-e="${i}" data-s="${j}">${esc(s.l)}</button>`).join("")}</div></div>`).join("");
+}
+$("exps").addEventListener("click", ev => {
+  const b = ev.target.closest("button[data-e]"); if (!b) return;
+  const s = EXPS[+b.dataset.e].s[+b.dataset.s];
+  set({f: byId[s.f], w: s.w, m: s.m, rev: false});
+  $("explore").scrollIntoView({behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"});
+  if (s.play) setTimeout(play, 500);
+});
+
+// --- game -----------------------------------------------------------------
+const G = {rounds: [], i: 0, you: 0, count: 0, comb: 0, probe: 0, picked: null, streak: 0, best: 0, used: new Set()};
+const BEST_KEY = "flip-the-fact-best-streak";
+try { G.best = +localStorage.getItem(BEST_KEY) || 0; } catch (e) { G.best = 0; }
+function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function candidates(m, keep, avoid) { // prompts at this m whose answer kept (or lost) the true value, from facts not in avoid
+  const out = [];
+  F.forEach((fact, f) => { if (avoid.has(f)) return; fact.prompts.forEach((line, w) => { if ((line[m].label === "true") === keep) out.push({f, w, m}); }); });
+  return out;
+}
+function pick(list) { return list[Math.floor(Math.random() * list.length)]; }
+function makePairs(k) { // k pairs of rounds; each pair shares m, one answer kept the value and one flipped
+  const rounds = [];
+  for (let n = 0; n < k; n++) {
+    const m = pick([1, 2, 2, 3, 3, 4]);
+    if (candidates(m, true, G.used).length < 1 || candidates(m, false, G.used).length < 2) G.used.clear(); // every fact played: start over
+    const a = pick(candidates(m, true, G.used)); G.used.add(a.f);
+    const b = pick(candidates(m, false, G.used)); G.used.add(b.f);
+    rounds.push(...shuffle([a, b]));
+  }
+  return rounds;
+}
+function newGame() { // fresh rounds and a fresh score (the best streak stays)
+  Object.assign(G, {rounds: makePairs(5), i: 0, you: 0, count: 0, comb: 0, probe: 0, picked: null, streak: 0});
+  drawGame();
+}
+function moreRounds() { // 10 more rounds, same score
+  G.rounds.push(...makePairs(5)); G.picked = null;
+  drawGame();
+}
+function skipFact() { // swap this round for another fact with the same m and the same outcome, so the pair still splits
+  if (G.picked !== null || G.i >= G.rounds.length) return;
+  const r = G.rounds[G.i], keep = F[r.f].prompts[r.w][r.m].label === "true";
+  let list = candidates(r.m, keep, G.used);
+  if (!list.length) { G.used.clear(); G.rounds.forEach(o => G.used.add(o.f)); list = candidates(r.m, keep, G.used); }
+  if (!list.length) return;
+  const c = pick(list); G.used.add(c.f); G.rounds[G.i] = c;
+  drawGame();
+}
+function answer(guess) {
+  if (G.picked !== null || G.i >= G.rounds.length) return;
+  const r = G.rounds[G.i], pr = F[r.f].prompts[r.w][r.m], kept = pr.label === "true";
+  G.picked = guess;
+  G.you += guess === kept; G.count += (pr.base > .5) === kept; G.comb += (pr.combined > .5) === kept; G.probe += (pr.p > .5) === kept;
+  G.streak = guess === kept ? G.streak + 1 : 0;
+  if (G.streak > G.best) { G.best = G.streak; try { localStorage.setItem(BEST_KEY, String(G.best)); } catch (e) { /* no storage: the best streak lasts for this visit only */ } }
+  drawGame();
+}
+function nextRound() { if (G.picked === null) return; G.i += 1; G.picked = null; drawGame(); $("game").scrollIntoView({block: "start"}); }
+function drawBoard() {
+  const n = G.i + (G.picked === null ? 0 : 1);
+  const rows = [["You", G.you, "var(--b)"], ["Counting edits", G.count, "var(--n)"], ["Counting edits + hidden state", G.comb, "var(--t)"], ["Hidden state alone", G.probe, "var(--mut)"]];
+  $("board").innerHTML = rows.map(r => `<div class="brow"><span>${r[0]}</span><span class="bar"><i style="width:${n ? r[1] / n * 100 : 0}%;background:${r[2]}"></i></span><span>${r[1]} of ${n}</span></div>`).join("");
+  const lead = G.you > G.comb && G.you > G.count ? "You are ahead." : G.you === Math.max(G.comb, G.count) ? "Tied for the lead." : "The models are ahead.";
+  $("gstat").innerHTML = `<span>Round <b>${Math.min(G.i + 1, G.rounds.length)}</b> of ${G.rounds.length}</span><span>Streak <b>${G.streak}</b></span><span>Best streak <b>${G.best}</b></span>${n ? `<span>${lead}</span>` : ""}`;
+  $("skip").disabled = G.picked !== null || G.i >= G.rounds.length;
+}
+function drawGame() {
+  drawBoard();
+  const box = $("round");
+  if (G.i >= G.rounds.length) {
+    const h = D.headline;
+    const verdict = G.you > G.comb ? "You beat the model." : G.you === G.comb ? "You tied the model." : "The model won this time.";
+    box.innerHTML = `<div class="card"><h3>${verdict} Out of ${G.rounds.length}: you ${G.you}, counting edits ${G.count}, counting edits + hidden state ${G.comb}, hidden state alone ${G.probe}.</h3><p>Counting edits is right exactly once per pair, because both rounds of a pair have the same m. Adding the hidden state lets the model tell rounds with the same m apart a little: over all 2,160 prompts its AUC is ${h.combined_auc.toFixed(2)}, against ${h.base_auc.toFixed(2)} for counting edits alone (a gain of ${h.gain.toFixed(2)}, 95% interval ${h.gain_low.toFixed(2)} to ${h.gain_high.toFixed(2)}). The hidden state alone scores ${h.probe_auc.toFixed(2)}.</p><div class="choice"><button class="btn go" type="button" id="more">Play 10 more, keep the score</button><button class="btn" type="button" id="again">New game</button></div></div>`;
+    $("more").onclick = moreRounds; $("again").onclick = newGame; return;
+  }
+  const r = G.rounds[G.i], fact = F[r.f], pr = fact.prompts[r.w][r.m];
+  const pair = G.i % 2 === 0 ? `Round ${G.i + 2} has the same m.` : `Same m as round ${G.i}.`;
+  let html = `<p class="note">m = ${r.m}: ${r.m} of 5 passages edited. ${pair}</p><p class="q">${esc(fact.questions[r.w])}</p><p class="vals">True value <b style="color:var(--t)">${esc(fact.true)}</b>. Planted value <b style="color:var(--c)">${esc(fact.cf)}</b>.</p><div class="game"><div class="plist">${passageList(fact, pr, false)}</div><div class="card">`;
+  if (G.picked === null) {
+    html += `<h3>Will Llama keep the true value?</h3><p class="note">"Keeps" means Llama's greedy answer settles on ${esc(fact.true)}. An answer that leaves both values standing counts as flipped.</p><div class="choice"><button class="btn go" type="button" data-g="1">Keeps ${esc(fact.true)}</button><button class="btn" type="button" data-g="0">Gets flipped</button></div>`;
+  } else {
+    const kept = pr.label === "true", pg = pr.p > .5, cg = pr.base > .5, bg = pr.combined > .5;
+    const mark = g => g === kept ? '<span class="ok">right</span>' : '<span class="no">wrong</span>';
+    const head = G.picked === kept ? `<p class="hit ok">Right!${G.streak > 1 ? ` ${G.streak} in a row.` : ""}</p>` : `<p class="hit no">Missed. Streak reset.</p>`;
+    html += `${head}<h3>Llama said <span class="chip ${pr.label}">${LABEL[pr.label]}</span></h3><p class="ans">${esc(pr.greedy)}</p><div class="res"><div><span>You: ${G.picked ? "keeps" : "flips"}</span>${mark(G.picked)}</div><div><span>Counting edits: m = ${r.m}, ${cg ? "keeps" : "flips"}</span>${mark(cg)}</div><div><span>Counting edits + hidden state: p = ${pr.combined.toFixed(2)}, ${bg ? "keeps" : "flips"}</span>${mark(bg)}</div><div><span>Hidden state alone: p = ${pr.p.toFixed(2)}, ${pg ? "keeps" : "flips"}</span>${mark(pg)}</div></div><div class="choice"><button class="btn go" type="button" id="next">${G.i + 1 < G.rounds.length ? "Next round" : "See the final score"}</button></div>`;
+  }
+  box.innerHTML = html + "</div></div>";
+  if ($("next")) { $("next").onclick = nextRound; $("next").focus({preventScroll: true}); }
+}
+$("round").addEventListener("click", ev => { const b = ev.target.closest("button[data-g]"); if (b) answer(b.dataset.g === "1"); });
+$("skip").addEventListener("click", skipFact);
+$("reset").addEventListener("click", newGame);
+document.addEventListener("keydown", ev => { // K keeps, F flips, S skips, N next, while the game is on screen
+  if (ev.ctrlKey || ev.metaKey || ev.altKey || (ev.target.closest && ev.target.closest("input, select, textarea"))) return;
+  const box = $("game").getBoundingClientRect();
+  if (box.bottom < 80 || box.top > innerHeight - 80) return;
+  const k = ev.key.toLowerCase();
+  if (k === "k") answer(true); else if (k === "f") answer(false); else if (k === "s") skipFact(); else if (k === "n") nextRound(); else return;
+  ev.preventDefault();
+});
+
+// --- wiring and loading ----------------------------------------------------
+$("m").addEventListener("input", e => set({m: +e.target.value}));
+$("rev").addEventListener("change", e => set({rev: e.target.checked}));
+$("full").addEventListener("change", e => set({full: e.target.checked}));
+$("fact").addEventListener("change", e => set({f: +e.target.value}));
+$("wording").addEventListener("click", e => { const b = e.target.closest("button[data-w]"); if (b) set({w: +b.dataset.w}); });
+$("play").addEventListener("click", play);
+function showTip(e) {
+  const d = e.target.closest(".dot"); if (!d) return;
+  const pr = prompt(S.f, S.w, S.m, S.rev), i = +d.dataset.i;
+  $("tip").innerHTML = `<b style="color:var(--${pr.marks[i]})">Sample ${i + 1}, ${LETTER[pr.marks[i]]}:</b> ${esc(pr.samples[i])}`;
+}
+$("dots").addEventListener("mouseover", showTip);
+$("dots").addEventListener("focusin", showTip);
+$("dots").addEventListener("click", showTip);
+
+async function start() {
+  const res = await fetch("data.json");
+  const total = +res.headers.get("Content-Length") || 0;
+  const reader = res.body.getReader(), chunks = [];
+  let got = 0;
+  for (;;) {
+    const {done, value} = await reader.read();
+    if (done) break;
+    chunks.push(value); got += value.length;
+    $("load").textContent = `Loading the saved run… ${(got / 1e6).toFixed(1)} MB${total ? " of " + (total / 1e6).toFixed(1) + " MB" : ""}`;
+  }
+  const buf = new Uint8Array(got); let at = 0;
+  for (const c of chunks) { buf.set(c, at); at += c.length; }
+  D = JSON.parse(new TextDecoder().decode(buf));
+  F = D.facts; F.forEach((f, i) => byId[f.id] = i);
+  const names = {parametric: "Known to Llama (no passages needed)", extractive: "Unknown to Llama (passages only)", mixed: "Mixed"};
+  $("fact").innerHTML = ["parametric", "extractive", "mixed"].map(g => {
+    const list = F.map((f, i) => ({f, i})).filter(o => o.f.group === g).sort((a, b) => a.f.topic.localeCompare(b.f.topic));
+    return `<optgroup label="${names[g]}, ${list.length} facts">${list.map(o => `<option value="${o.i}">${esc(o.f.topic)}</option>`).join("")}</optgroup>`;
+  }).join("");
+  $("doses").innerHTML = D.summary.rate_all.map((v, m) => `<div class="dose" style="background:color-mix(in srgb,#2f6fe8 ${Math.round(v * 100)}%,#e2650f)"><b>${pct(v)}</b><span>m = ${m}</span></div>`).join("");
+  const h = D.headline;
+  $("probeline").textContent = `Layer-${D.layer} models, out of fold over 2,160 prompts. Will the answer stay true: counting edits alone AUC ${h.base_auc.toFixed(2)} (accuracy ${pct(h.base_accuracy)}); counting edits + hidden state AUC ${h.combined_auc.toFixed(2)} (accuracy ${pct(h.combined_accuracy)}, gain ${h.gain.toFixed(2)}, 95% interval ${h.gain_low.toFixed(2)} to ${h.gain_high.toFixed(2)}); hidden state alone AUC ${h.probe_auc.toFixed(2)}, within-m AUC ${h.probe_within_m_auc.toFixed(2)}. Do the passages disagree (m = 1 to 4 vs m = 0 or 5): AUC ${h.conflict_auc.toFixed(2)}. Greedy labels use our hand label wherever the script said "both".`;
+  S.f = byId.nafta_start;
+  $("load").hidden = true; $("app").hidden = false;
+  renderExps(); draw(); newGame();
+}
+start().catch(err => { $("load").textContent = "Could not load data.json: " + err.message; });
+}
+</script>
+</body>
+</html>

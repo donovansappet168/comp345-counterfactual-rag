@@ -1,6 +1,6 @@
 """Closed-book screen (Condition 1, greedy only) of draft facts that are not in facts.json yet.
 
-    python -m crag.screen_drafts data/fact_drafts_round2.json results/screen_c1_cpu_round2
+    python -m crag.screen_drafts data/fact_search/fact_drafts_round2.json results/screen_c1_cpu_round2
 
 Each draft is asked all 3 wordings with no passages, the same way run_baseline.py runs
 Condition 1. This tells us which drafts Llama already knows (parametric) and which it
@@ -23,7 +23,7 @@ from crag.schema import Fact
 
 
 def load_drafts(path: Path) -> list[Fact]:
-    """Read the draft facts from a drafts file such as data/fact_drafts_round2.json.
+    """Read the draft facts from a drafts file such as data/fact_search/fact_drafts_round2.json.
 
     Drafts have every Fact key, plus "likely_group" and "review", which Condition 1 ignores.
 

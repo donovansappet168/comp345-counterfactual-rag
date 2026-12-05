@@ -12,6 +12,7 @@ INDEX = ROOT / "data" / "raw" / "passage_embeddings.npy"        # MiniLM vectors
 FACTS = ROOT / "data" / "facts.json"                            # hand-checked facts
 SELECTION = ROOT / "data" / "fact_selection.json"               # the group each fact was picked for (50/50/20 plan)
 FACT_CANDIDATES = ROOT / "data" / "fact_candidates.csv"         # ranked list from mine_facts.py
+FACT_SEARCH = ROOT / "data" / "fact_search"                     # drafts and review sheets from the fact search (results.py counts the drafts)
 RESULTS = ROOT / "results"
 FINAL_RUN = "colab-l4-full"                                     # the full experiment's run folder; results.py prints it
 
@@ -68,7 +69,11 @@ PROBE_LAYER = 28        # the layer with the highest within-m AUC (0.74) in the 
 PROBE_EPOCHS = 28       # default epochs (full-batch Adam steps): layer 28's median chosen step count in probe_layers.csv
 PROBE_DECAY = 1.0       # default L2 penalty: the one layer 28's folds chose most often
 PROBE_DATA = RESULTS / FINAL_RUN / "probe_data"                 # committed training data and trained probe for one layer
-MLP_HIDDEN = 64         # hidden units of the nonlinear probe in probe_checks.py (4096 -> 64 -> 1)
+HF_MODEL_DIR = ROOT / "hf" / "model"      # the Hugging Face model repo: probe weights, config.json, model card (hf/export_probes.py)
+HF_DATASET_DIR = ROOT / "hf" / "dataset"  # the Hugging Face dataset repo: facts, prompts, answers, hidden states (hf/export_dataset.py)
+BASE_MODEL = "meta-llama/Llama-3.1-8B-Instruct"  # Meta's model id, named as the base model on Hugging Face (GENERATOR is a copy of it)
+LOSS_FOLD = 0           # test fold whose loss curves probe_loss.py draws (Figure 5 of the report)
+MLP_HIDDEN = 64        # hidden units of the nonlinear probe in probe_checks.py (4096 -> 64 -> 1)
 MLP_LR = 1e-3           # its Adam learning rate (lower than PROBE_LR, since the network has far more weights)
 DEMO_FACT = "mexico_president_2024"  # demo.py's default fact; train_probe.py holds out this fact's fold so the probe never sees it.
                         # Picked from the held-out facts as a clear case (p = 0.79 at m = 0, 0.45 at m = 3); the probe

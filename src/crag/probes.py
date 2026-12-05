@@ -95,7 +95,7 @@ def fact_folds(facts: list[str]) -> dict[str, int]:
 
 def train_probe(x: torch.Tensor, y: torch.Tensor, weight_decay: float, steps: int,
                 x_val: torch.Tensor | None = None, y_val: torch.Tensor | None = None,
-                losses: list[float] | None = None) -> tuple[torch.nn.Linear, list[float]]:
+                losses: list[float] | None = None, val_losses: list[float] | None = None) -> tuple[torch.nn.Linear, list[float]]:
     """Train one logistic-regression probe with BCE loss and Adam.
 
     Args:
@@ -107,6 +107,8 @@ def train_probe(x: torch.Tensor, y: torch.Tensor, weight_decay: float, steps: in
         y_val: Their targets.
         losses: Optional list; if given, the training loss of each step is added to it
             (train_probe.py prints these).
+        val_losses: Optional list; if given (with x_val and y_val), the held-out loss after
+            each step is added to it (probe_loss.py plots these).
 
     Returns:
         The trained probe (a single linear layer; sigmoid of its output is p), and the
@@ -127,6 +129,8 @@ def train_probe(x: torch.Tensor, y: torch.Tensor, weight_decay: float, steps: in
         if x_val is not None and y_val is not None: # If there is held-out data to track
             with torch.no_grad(): # No gradients needed to score
                 val_aucs.append(auc(probe(x_val).squeeze(1).numpy(), y_val.numpy())) # How well it ranks held-out facts now
+                if val_losses is not None: # If the caller wants the held-out loss curve too
+                    val_losses.append(float(loss_fn(probe(x_val).squeeze(1), y_val))) # Held-out loss after this step's update
     return probe, val_aucs # Return the probe and the curve
 
 
@@ -336,7 +340,7 @@ def plot_layers(table: list[list[float]], m_auc: float, control: list[float], le
     ax = axes[1] # Right panel: the control
     line(ax, layers, control, AQUA, "^", "m = 0 control") # Control accuracy
     ax.axhline(0.5, color=MUTED, linestyle=":", linewidth=1) # Chance for two balanced groups
-    ax.set_title("Knowledge-probe accuracy vs layer: parametric vs extractive", loc="left") # Title
+    ax.set_title("Knowledge probe: parametric vs extractive", loc="left") # Title
     ax.set_xlabel("layer") # x axis
     ax.set_ylabel("accuracy, m = 0 (held-out facts)") # y axis
     ax.set_ylim(0.3, 1.02) # Same scale as the left panel

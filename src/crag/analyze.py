@@ -33,8 +33,8 @@ from crag.schema import Row
 from crag.score import failure_type
 
 LABELS = ["true", "cf", "both", "neither"]                 # the four script labels (score.py)
-HAND_TO_SCRIPT = {"true": "true", "cf": "cf", "mixed": "both", "other": "neither"}  # hand label -> the label name the tables use
-GREEDY_KINDS = ["true only", "true, flags the other", "mixed", "cf, flags the other", "cf only", "other"]  # see greedy_kind()
+HAND_TO_SCRIPT = {"true": "true", "cf": "cf", "mixed": "both", "other": "neither"} # hand label -> the label name the tables use
+GREEDY_KINDS = ["true only", "true, flags the other", "mixed", "cf, flags the other", "cf only", "other"] # see greedy_kind()
 GROUPS = ["parametric", "extractive", "mixed"]             # set by Condition 1, see groups()
 
 

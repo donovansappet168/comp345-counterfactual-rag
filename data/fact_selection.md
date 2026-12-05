@@ -1,6 +1,6 @@
 # Fact selection: 50 parametric, 50 extractive, 20 mixed (target 50/50/20)
 
-Chosen on 2026-11-28, and updated the same day after the second review in `data/fact_review_checklist.md` (5 drafts dropped, fixes applied), from the 62 facts in `data/facts.json` and the pending drafts in `data/fact_drafts_round2.json` to `round5.json`. Groups come from the closed-book CPU screens (greedy, 3 wordings): parametric = correct on all 3, extractive = correct on none, mixed = 1 or 2. The GPU run's Condition 1 (with samples) may move a few facts between groups.
+Chosen on 2026-11-28, and updated the same day after the second review in `data/fact_search/fact_review_checklist.md` (5 drafts dropped, fixes applied), from the 62 facts in `data/facts.json` and the pending drafts in `data/fact_search/fact_drafts_round2.json` to `round5.json`. Groups come from the closed-book CPU screens (greedy, 3 wordings): parametric = correct on all 3, extractive = correct on none, mixed = 1 or 2. The GPU run's Condition 1 (with samples) may move a few facts between groups.
 
 **Status (2026-11-28):** Donovan approved all 61 drafts. They were copied into `data/facts.json`, the 3 excluded facts were removed, and `facts fill` ran with no warnings.
 
@@ -149,9 +149,9 @@ Chosen on 2026-11-28, and updated the same day after the second review in `data/
 
 | Fact | File | Screen group | Why |
 |---|---|---|---|
-| calderon_term_start | facts.json | parametric | must-fix fact that cannot be fixed (see data/fact_audit.md) |
+| calderon_term_start | facts.json | parametric | must-fix fact that cannot be fixed (see data/fact_search/fact_audit.md) |
 | carney_prime_minister | facts.json | extractive | trump-corollary-expansive-vision-us-influence#20 has 288 words, over the 250-word limit, and the only other Carney passages are citations |
-| mexico_top_partner_year | facts.json | extractive | must-fix fact: the corpus disagrees about the year (see data/fact_audit.md) |
+| mexico_top_partner_year | facts.json | extractive | must-fix fact: the corpus disagrees about the year (see data/fact_search/fact_audit.md) |
 | twelve_day_war_month | fact_drafts_round2.json | extractive | round-2 draft with only 4 usable passages under the 250-word rule |
 | title42_end_month | fact_drafts_round2.json | parametric | parametric pool had 61; kept the 43 current facts and 7 drafts that are not years, so the group is not all years |
 | mexico_constitution_year | fact_drafts_round2.json | parametric | parametric pool had 61; kept the 43 current facts and 7 drafts that are not years, so the group is not all years |
@@ -164,8 +164,8 @@ Chosen on 2026-11-28, and updated the same day after the second review in `data/
 | saudi_net_zero_year | fact_drafts_round3.json | parametric | parametric pool had 61; kept the 43 current facts and 7 drafts that are not years, so the group is not all years |
 | sspeed_center_name | fact_drafts_round4.json | mixed | mixed pool had 21; dropped a name fact (Llama derives the acronym from the full name) |
 | drought_of_record_decade | fact_drafts_round5.json | parametric | parametric pool had 61; kept the 43 current facts and 7 drafts that are not years, so the group is not all years |
-| ercot_price_cap_uri | fact_drafts_round3.json | (was selected) | second review (data/fact_review_checklist.md): 2 of 5 passages are about other $9,000 figures, and the corpus has only 3 passages that state the cap (A2). |
-| harris_county_watersheds | fact_drafts_round3.json | (was selected) | second review (data/fact_review_checklist.md): the corpus says both 22 and 23 watersheds (A6). |
-| crez_completion_year | fact_drafts_round4.json | (was selected) | second review (data/fact_review_checklist.md): the corpus says both 2013 and 2014, Llama answered 2013 twice, and an edit breaks 'the next nine years' (A7). |
+| ercot_price_cap_uri | fact_drafts_round3.json | (was selected) | second review (data/fact_search/fact_review_checklist.md): 2 of 5 passages are about other $9,000 figures, and the corpus has only 3 passages that state the cap (A2). |
+| harris_county_watersheds | fact_drafts_round3.json | (was selected) | second review (data/fact_search/fact_review_checklist.md): the corpus says both 22 and 23 watersheds (A6). |
+| crez_completion_year | fact_drafts_round4.json | (was selected) | second review (data/fact_search/fact_review_checklist.md): the corpus says both 2013 and 2014, Llama answered 2013 twice, and an edit breaks 'the next nine years' (A7). |
 | minute_323_year | fact_drafts_round2.json | extractive | replaced 2026-11-28 by houthi_attacks_start: 2 of 5 passages give the year only in a citation, and the corpus has no better passage |
 | econ_podcast_name | fact_drafts_round4.json | extractive | replaced 2026-11-28 by saudi_renewable_tender_gw: 2 passages only mention the podcast, wording 2 relies on a story no passage tells, and the extractive group had more names than numbers |

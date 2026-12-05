@@ -171,7 +171,7 @@ def logit(p: np.ndarray) -> np.ndarray:
     return np.log(p / (1 - p)) # Log-odds
 
 
-def m_plus_probe(x: np.ndarray, labels: np.ndarray, ms: np.ndarray, fold_ids: np.ndarray) -> np.ndarray:
+def m_plus_probe(x: np.ndarray, labels: np.ndarray, ms: np.ndarray, fold_ids: np.ndarray) -> tuple[np.ndarray, list[float]]:
     """Check A: a logistic regression on [m, probe log-odds], everything out of fold.
 
     For each test fold, the training prompts' probe scores come from an inner split (each
@@ -185,9 +185,11 @@ def m_plus_probe(x: np.ndarray, labels: np.ndarray, ms: np.ndarray, fold_ids: np
         fold_ids: The fold of each prompt.
 
     Returns:
-        The combined model's p for every prompt.
+        The combined model's p for every prompt, and the weight each fold's combiner gives
+        the probe score (positive = a higher probe score makes a true answer more likely).
     """
     combined = np.zeros(len(labels)) # Filled in fold by fold
+    probe_weights: list[float] = [] # The combiner's weight on the probe score, per fold
     for fold in range(PROBE_FOLDS): # Each fold is the test set once
         test = fold_ids == fold # The test facts' prompts
         train = ~test # Everything else
@@ -206,7 +208,8 @@ def m_plus_probe(x: np.ndarray, labels: np.ndarray, ms: np.ndarray, fold_ids: np
                                   PROBE_STEPS) # Two inputs cannot overfit, so fixed settings
         with torch.no_grad(): # No gradients needed to predict
             combined[test] = torch.sigmoid(combiner(f_test).squeeze(1)).numpy() # p for the test facts
-    return combined # Return the predictions
+        probe_weights.append(float(combiner.weight.detach()[0, 1])) # Column 1 is the probe score
+    return combined, probe_weights # Return the predictions and the weights
 
 
 def gain_interval(better: np.ndarray, base: np.ndarray, labels: np.ndarray, facts: np.ndarray) -> tuple[float, float]:
@@ -268,10 +271,12 @@ def main() -> None:
     add("base", "m alone (within-m is 0.50 by construction for one model)", m_only, labels, within=False)
     probe, _ = out_of_fold(x, labels, folds) # The report's layer-28 probe
     add("base", f"probe, layer {PROBE_LAYER} (as in the report)", probe, labels)
-    combined = m_plus_probe(x, labels, ms, fold_ids) # Check A
+    combined, probe_weights = m_plus_probe(x, labels, ms, fold_ids) # Check A
     add("A", "m + probe", combined, labels)
     low, high = gain_interval(combined, m_only, labels, facts) # Is the gain real?
     print(f"     gain over m alone: {auc(combined, labels) - auc(m_only, labels):.3f}, 95% interval [{low:.3f}, {high:.3f}]", flush=True)
+    positive = sum(1 for weight in probe_weights if weight > 0) # Folds where a higher probe score raises p
+    print(f"     probe weight positive in {positive} of {len(probe_weights)} folds", flush=True)
     centred_probe, _ = out_of_fold(centred, labels, folds) # Check B
     add("B", "probe on hidden state minus its fact's average", centred_probe, labels)
     add("C", f"MLP probe (4096 -> {MLP_HIDDEN} -> 1)", tuned_out_of_fold("mlp", x, labels, labels, fold_ids), labels) # Check C
@@ -292,7 +297,8 @@ def main() -> None:
             "Every probe is split by fact (5 folds) and tuned inside each training set. Written by "
             "`python -m crag.probe_checks` from the committed layer data.", "",
             f"Check A gain over m alone: {auc(combined, labels) - auc(m_only, labels):.3f}, 95% interval "
-            f"[{low:.3f}, {high:.3f}] ({BOOTSTRAP_ROUNDS} fact resamples).", ""] # Header
+            f"[{low:.3f}, {high:.3f}] ({BOOTSTRAP_ROUNDS} fact resamples).", "",
+            f"Check A probe weight positive in {positive} of {len(probe_weights)} folds.", ""] # Header
     text += md_table(header, lines) # The table
     (out_dir / "probe_checks.md").write_text("\n".join(text) + "\n", encoding="utf-8") # Save
     print(f"wrote {out_dir / 'probe_checks.md'} in {time.time() - start:.0f} s") # Say where

@@ -6,7 +6,8 @@ Condition 4 was not run; rows and files keep the stored value 5.
     python -m crag.run_baseline                 # Conditions 1 and 2 for every fact in data/facts.json
     python -m crag.run_baseline --samples 0     # greedy answers only (much faster on CPU)
     python -m crag.run_baseline --facts nafta_start usmca_start
-    python -m crag.run_baseline --conditions 1  # closed-book only (about 3 s per prompt on CPU)
+    python -m crag.run_baseline --conditions 1  # closed-book only (15 to 80 s per prompt on a laptop CPU with --samples 0)
+    python -m crag.run_baseline --facts mexico_president_2024 --conditions 3 --samples 0  # one condition on one fact
     python -m crag.run_baseline --conditions 3  # the dose experiment, m = 1 to 5
     python -m crag.run_baseline --conditions 5  # the reversed-order control, m in config.REVERSED_DOSES
 

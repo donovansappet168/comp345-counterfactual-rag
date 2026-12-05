@@ -4,6 +4,8 @@ Every probe is split by fact (5 folds) and tuned inside each training set. Writt
 
 Check A gain over m alone: 0.031, 95% interval [0.018, 0.044] (2000 fact resamples).
 
+Check A probe weight positive in 5 of 5 folds.
+
 
 | check | description | prompts | AUC | within-m AUC |
 |---|---|---|---|---|
